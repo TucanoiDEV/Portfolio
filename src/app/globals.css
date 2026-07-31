@@ -1,0 +1,667 @@
+@import "tailwindcss";
+
+/* ==========================================================================
+   DESIGN TOKENS
+   Near-monochrome, high-contrast, one accent per section — the FromSoftware
+   site keeps every surface desaturated so the key art carries all the colour.
+   ========================================================================== */
+
+@theme {
+  --color-void: #050506;
+  --color-ink: #0a0a0c;
+  --color-carbon: #111114;
+  --color-iron: #1a1a1f;
+  --color-steel: #2a2a31;
+  --color-ash: #6f6f78;
+  --color-bone: #b8b8b6;
+  --color-parchment: #e9e9e4;
+
+  --color-ember: #d4462f;
+  --color-gold: #e0aa4e;
+  --color-cyan: #2fb0c9;
+  --color-violet: #9a5cc6;
+  --color-azure: #3d7fd6;
+
+  --font-display: var(--font-oswald), "Arial Narrow", Impact, sans-serif;
+  --font-sans: var(--font-inter), system-ui, -apple-system, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out-quint: cubic-bezier(0.83, 0, 0.17, 1);
+}
+
+:root {
+  --panel-skew: -11deg;
+  /* Half the horizontal travel a skewed edge makes across a full-height panel:
+     100vh * tan(11deg) / 2 ≈ 5.5vw at 16:9. Rounded up for taller windows. */
+  --rail-overhang: 9vw;
+  --header-h: 84px;
+}
+
+@media (max-width: 1024px) {
+  :root {
+    --panel-skew: -8deg;
+    --rail-overhang: 8vw;
+    --header-h: 68px;
+  }
+}
+
+/* ==========================================================================
+   BASE
+   ========================================================================== */
+
+* {
+  min-width: 0;
+}
+
+html {
+  background: var(--color-void);
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  background: var(--color-void);
+  color: var(--color-parchment);
+  font-family: var(--font-sans);
+  overflow-x: hidden;
+  font-synthesis-weight: none;
+}
+
+::selection {
+  background: var(--color-parchment);
+  color: var(--color-void);
+}
+
+:focus-visible {
+  outline: 2px solid var(--section-accent, var(--color-parchment));
+  outline-offset: 3px;
+}
+
+@supports (scrollbar-width: thin) {
+  html {
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-steel) var(--color-void);
+  }
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-track {
+  background: var(--color-void);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--color-steel);
+  border: 3px solid var(--color-void);
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--color-ash);
+}
+
+/* ==========================================================================
+   TYPOGRAPHY PRIMITIVES
+   ========================================================================== */
+
+.display {
+  font-family: var(--font-display);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  line-height: 0.92;
+  text-transform: uppercase;
+}
+
+.eyebrow {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 0.68rem;
+  letter-spacing: 0.42em;
+  text-transform: uppercase;
+  color: var(--color-ash);
+}
+
+.rule {
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    var(--section-accent, var(--color-steel)),
+    transparent
+  );
+}
+
+/* ==========================================================================
+   ATMOSPHERE — film grain + vignette
+   The grain is a single tiled SVG turbulence; it drifts on a 8-step loop so it
+   reads as moving film rather than a static texture.
+   ========================================================================== */
+
+.grain {
+  position: fixed;
+  inset: -150%;
+  z-index: 90;
+  pointer-events: none;
+  opacity: 0.035;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  animation: grain-drift 700ms steps(1) infinite;
+  will-change: transform;
+}
+
+.vignette {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse 120% 100% at 50% 45%,
+    transparent 40%,
+    rgba(0, 0, 0, 0.55) 100%
+  );
+}
+
+@keyframes grain-drift {
+  0% { transform: translate(0, 0); }
+  12.5% { transform: translate(-2%, -3%); }
+  25% { transform: translate(-4%, 2%); }
+  37.5% { transform: translate(2%, -4%); }
+  50% { transform: translate(-1%, 3%); }
+  62.5% { transform: translate(3%, 1%); }
+  75% { transform: translate(-3%, -1%); }
+  87.5% { transform: translate(1%, 4%); }
+  100% { transform: translate(0, 0); }
+}
+
+/* ==========================================================================
+   HERO RAIL — the diagonal panels
+   The rail is wider than the viewport and pulled left, because skewing shears
+   the vertical edges outward: without the overhang the first and last panels
+   would leave wedges of background at the screen corners.
+   ========================================================================== */
+
+.hero-rail {
+  display: flex;
+  height: 100%;
+  width: calc(100% + var(--rail-overhang) * 2);
+  margin-left: calc(var(--rail-overhang) * -1);
+}
+
+/* The overhang hangs off both ends of the screen, so without compensation the
+   first and last blades would show only a sliver. Giving them the overhang as
+   flex-basis hands back exactly what falls outside the viewport: every blade
+   then occupies the same 25vw on screen. */
+.hero-rail > .hero-panel:first-child,
+.hero-rail > .hero-panel:last-child {
+  flex-basis: var(--rail-overhang);
+}
+
+.hero-panel {
+  position: relative;
+  flex: 1 1 0%;
+  overflow: hidden;
+  transform: skewX(var(--panel-skew));
+  border-left: 1px solid rgba(255, 255, 255, 0.09);
+  border-right: 1px solid rgba(0, 0, 0, 0.6);
+  transition:
+    flex-grow 0.85s var(--ease-out-expo),
+    filter 0.6s ease;
+  will-change: flex-grow, filter;
+}
+
+/* Content sits inside the skewed panel, so it gets the inverse skew to stand
+   upright again. It is oversized because un-skewing shrinks its coverage. */
+.hero-panel__inner {
+  position: absolute;
+  inset: 0 calc(var(--rail-overhang) * -1);
+  transform: skewX(calc(var(--panel-skew) * -1));
+}
+
+.hero-panel__art {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  transform: scale(1.12);
+  transition: transform 1.2s var(--ease-out-expo);
+}
+
+/* Text layer: inset to the panel box, then sheared back upright. Content is
+   centred because the un-skew pushes the top and bottom edges sideways — the
+   middle band is the only region guaranteed to stay inside the blade. */
+.hero-panel__content {
+  position: absolute;
+  inset: 0;
+  transform: skewX(calc(var(--panel-skew) * -1));
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  pointer-events: none;
+}
+
+/* The outer blades start (and end) off-screen, so their label block has to be
+   pushed inward by the same overhang or it lands outside the viewport. */
+.hero-rail > .hero-panel:first-child .hero-panel__content {
+  /* Overhang clears the off-screen part; the extra 4vw matches the optical
+     inset the skew gives every other blade at label height. */
+  padding-left: calc(var(--rail-overhang) + 1.5rem + 4vw);
+}
+
+.hero-rail > .hero-panel:last-child .hero-panel__content {
+  padding-right: calc(var(--rail-overhang) + 1.5rem);
+}
+
+@media (max-width: 768px) {
+  .hero-panel__content {
+    transform: skewY(5deg);
+  }
+
+  .hero-rail > .hero-panel:first-child .hero-panel__content,
+  .hero-rail > .hero-panel:last-child .hero-panel__content {
+    padding-inline: 1.5rem;
+  }
+
+  /* The shear lifts each blade's right edge over its neighbour, so the label
+     block needs clearance from both sloped edges. */
+  .hero-panel__content {
+    padding-block: 1.25rem;
+  }
+}
+
+.hero-panel__scrim {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(to top, rgba(5, 5, 6, 0.92) 0%, transparent 55%),
+    linear-gradient(to bottom, rgba(5, 5, 6, 0.75) 0%, transparent 40%);
+}
+
+/* Dim every panel while any sibling is engaged, then lift the engaged one.
+   :has() keeps this in CSS so the hover never waits on a React render. */
+.hero-rail:has(.hero-panel:hover) .hero-panel,
+.hero-rail:has(.hero-panel:focus-within) .hero-panel {
+  filter: grayscale(0.85) brightness(0.4);
+}
+
+.hero-rail .hero-panel:hover,
+.hero-rail .hero-panel:focus-within {
+  flex-grow: 2.2;
+  filter: grayscale(0) brightness(1);
+}
+
+.hero-panel:hover .hero-panel__art,
+.hero-panel:focus-within .hero-panel__art {
+  transform: scale(1);
+}
+
+/* Light blade that wipes across a panel as it opens. */
+.hero-panel__blade {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  background: linear-gradient(
+    100deg,
+    transparent 42%,
+    rgba(255, 255, 255, 0.14) 50%,
+    transparent 58%
+  );
+  transform: translateX(-60%);
+}
+
+.hero-panel:hover .hero-panel__blade,
+.hero-panel:focus-within .hero-panel__blade {
+  animation: blade-sweep 1.1s var(--ease-out-expo) forwards;
+}
+
+@keyframes blade-sweep {
+  0% { opacity: 0; transform: translateX(-60%); }
+  35% { opacity: 1; }
+  100% { opacity: 0; transform: translateX(60%); }
+}
+
+/* Vertical hairline that glows in the section accent on engage. */
+.hero-panel__edge {
+  position: absolute;
+  inset-block: 0;
+  left: 0;
+  width: 1px;
+  background: var(--section-accent);
+  opacity: 0;
+  transition: opacity 0.5s ease;
+  box-shadow: 0 0 24px 2px var(--section-accent);
+}
+
+.hero-panel:hover .hero-panel__edge,
+.hero-panel:focus-within .hero-panel__edge {
+  opacity: 0.9;
+}
+
+/* Panel intro — each blade drops in from above, staggered by --i. */
+@media (prefers-reduced-motion: no-preference) {
+  .hero-panel {
+    animation: panel-drop 1.15s var(--ease-out-expo) backwards;
+    animation-delay: calc(var(--i) * 0.11s);
+  }
+
+  .hero-panel__art {
+    animation: kenburns 22s ease-in-out infinite alternate;
+    animation-delay: calc(var(--i) * -4s);
+  }
+}
+
+@keyframes panel-drop {
+  from {
+    opacity: 0;
+    transform: skewX(var(--panel-skew)) translateY(-100%);
+  }
+  to {
+    opacity: 1;
+    transform: skewX(var(--panel-skew)) translateY(0);
+  }
+}
+
+@keyframes kenburns {
+  from { transform: scale(1.12) translate(0, 0); }
+  to { transform: scale(1.2) translate(-1.5%, -1%); }
+}
+
+/* Mobile: the rail turns vertical and the shear flips to the horizontal axis
+   so the diagonal language survives in a stacked layout. */
+@media (max-width: 768px) {
+  .hero-rail {
+    flex-direction: column;
+    width: 100%;
+    margin-left: 0;
+    height: auto;
+  }
+
+  /* Column flex measures basis along the block axis, so the horizontal
+     compensation above has to be dropped or it becomes a height. */
+  .hero-rail > .hero-panel:first-child,
+  .hero-rail > .hero-panel:last-child {
+    flex-basis: auto;
+  }
+
+  .hero-panel {
+    flex: 1 1 auto;
+    min-height: 20vh;
+    transform: skewY(-5deg);
+    border: 0;
+    border-top: 1px solid rgba(255, 255, 255, 0.09);
+  }
+
+  .hero-panel__inner {
+    inset: -12% 0;
+    transform: skewY(5deg);
+  }
+
+  .hero-rail:has(.hero-panel:hover) .hero-panel,
+  .hero-rail:has(.hero-panel:focus-within) .hero-panel {
+    filter: none;
+  }
+
+  .hero-rail .hero-panel:hover,
+  .hero-rail .hero-panel:focus-within {
+    flex-grow: 1;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .hero-panel {
+      animation-name: panel-drop-mobile;
+    }
+  }
+}
+
+@keyframes panel-drop-mobile {
+  from {
+    opacity: 0;
+    transform: skewY(-5deg) translateY(40px);
+  }
+  to {
+    opacity: 1;
+    transform: skewY(-5deg) translateY(0);
+  }
+}
+
+/* ==========================================================================
+   SCROLL REVEAL
+   ========================================================================== */
+
+.reveal {
+  opacity: 0;
+  transform: translateY(28px);
+  transition:
+    opacity 0.9s var(--ease-out-expo),
+    transform 0.9s var(--ease-out-expo);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+
+.reveal[data-visible="true"] {
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
+
+/* ==========================================================================
+   ANIMATION UTILITIES
+   ========================================================================== */
+
+@keyframes fade-up {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes track-in {
+  from { opacity: 0; letter-spacing: 0.9em; }
+  to { opacity: 1; letter-spacing: 0.42em; }
+}
+
+@keyframes line-grow {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+.anim-fade-up {
+  animation: fade-up 1s var(--ease-out-expo) backwards;
+}
+.anim-fade-in {
+  animation: fade-in 1.4s ease backwards;
+}
+.anim-track-in {
+  animation: track-in 1.6s var(--ease-out-expo) backwards;
+}
+.anim-line {
+  transform-origin: left;
+  animation: line-grow 1.2s var(--ease-out-expo) backwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .anim-fade-up,
+  .anim-fade-in,
+  .anim-track-in,
+  .anim-line,
+  .hero-panel,
+  .hero-panel__art,
+  .grain {
+    animation: none !important;
+  }
+}
+
+/* ==========================================================================
+   COMPONENT SURFACES
+   ========================================================================== */
+
+.card {
+  position: relative;
+  background: linear-gradient(160deg, var(--color-carbon), var(--color-ink));
+  border: 1px solid var(--color-iron);
+  transition:
+    border-color 0.4s ease,
+    transform 0.5s var(--ease-out-expo);
+}
+
+.card:hover {
+  border-color: color-mix(in srgb, var(--section-accent) 55%, transparent);
+  transform: translateY(-4px);
+}
+
+.card__corner {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  border-color: var(--section-accent);
+  opacity: 0;
+  transition: opacity 0.4s ease;
+}
+
+.card:hover .card__corner {
+  opacity: 1;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-family: var(--font-display);
+  font-size: 0.78rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  padding: 0.85rem 1.6rem;
+  border: 1px solid var(--color-steel);
+  color: var(--color-parchment);
+  background: transparent;
+  transition:
+    background-color 0.35s ease,
+    border-color 0.35s ease,
+    color 0.35s ease;
+}
+
+.btn:hover {
+  border-color: var(--section-accent);
+  background: color-mix(in srgb, var(--section-accent) 14%, transparent);
+}
+
+.btn--solid {
+  background: var(--color-parchment);
+  color: var(--color-void);
+  border-color: var(--color-parchment);
+}
+
+.btn--solid:hover {
+  background: var(--section-accent);
+  border-color: var(--section-accent);
+  color: var(--color-void);
+}
+
+/* Slim diagonal divider used between page sections. */
+.slash-divider {
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    var(--color-iron) 20%,
+    var(--color-iron) 80%,
+    transparent
+  );
+}
+
+/* README / prose rendering on project pages. */
+.prose-fs {
+  color: var(--color-bone);
+  font-size: 0.95rem;
+  line-height: 1.75;
+}
+.prose-fs h1,
+.prose-fs h2,
+.prose-fs h3 {
+  font-family: var(--font-display);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--color-parchment);
+  margin: 2.2rem 0 0.9rem;
+  line-height: 1.15;
+}
+.prose-fs h1 { font-size: 1.65rem; }
+.prose-fs h2 { font-size: 1.3rem; }
+.prose-fs h3 { font-size: 1.05rem; }
+.prose-fs p { margin: 0.9rem 0; }
+.prose-fs a {
+  color: var(--section-accent);
+  text-underline-offset: 3px;
+  text-decoration: underline;
+}
+.prose-fs ul,
+.prose-fs ol {
+  margin: 0.9rem 0;
+  padding-left: 1.3rem;
+}
+.prose-fs ul { list-style: square; }
+.prose-fs ol { list-style: decimal; }
+.prose-fs li { margin: 0.35rem 0; }
+.prose-fs code {
+  font-family: var(--font-mono);
+  font-size: 0.85em;
+  background: var(--color-iron);
+  padding: 0.15rem 0.4rem;
+  color: var(--color-parchment);
+}
+.prose-fs pre {
+  background: var(--color-ink);
+  border: 1px solid var(--color-iron);
+  padding: 1rem;
+  overflow-x: auto;
+  margin: 1.2rem 0;
+}
+.prose-fs pre code {
+  background: none;
+  padding: 0;
+}
+.prose-fs blockquote {
+  border-left: 2px solid var(--section-accent);
+  padding-left: 1rem;
+  margin: 1.2rem 0;
+  color: var(--color-ash);
+  font-style: italic;
+}
+.prose-fs img {
+  max-width: 100%;
+  height: auto;
+  margin: 1.2rem 0;
+  border: 1px solid var(--color-iron);
+}
+.prose-fs hr {
+  border: 0;
+  border-top: 1px solid var(--color-iron);
+  margin: 2rem 0;
+}
+.prose-fs table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 1.2rem 0;
+  font-size: 0.88rem;
+}
+.prose-fs th,
+.prose-fs td {
+  border: 1px solid var(--color-iron);
+  padding: 0.5rem 0.75rem;
+  text-align: left;
+}
+.prose-fs th {
+  background: var(--color-carbon);
+  color: var(--color-parchment);
+  font-family: var(--font-display);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-size: 0.78rem;
+}

@@ -1,0 +1,109 @@
+<!--
+  Key art is drawn on a 900x1600 stage but published square: the same file has
+  to survive both a tall hero blade and a 16:9 card, and a portrait frame loses
+  its subject at either crop. The group below scales the stage to full width and
+  slides the window onto the arch, glow and horizon.
+-->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 1200" preserveAspectRatio="xMidYMid slice" width="1200" height="1200">
+  <defs>
+    <linearGradient id="g-sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0a0507"/>
+      <stop offset="42%" stop-color="#1c0a0b"/>
+      <stop offset="68%" stop-color="#4a1710"/>
+      <stop offset="82%" stop-color="#8c2f16"/>
+      <stop offset="100%" stop-color="#120607"/>
+    </linearGradient>
+    <radialGradient id="g-sun" cx="50%" cy="66%" r="42%">
+      <stop offset="0%" stop-color="#ffcf7a" stop-opacity="0.95"/>
+      <stop offset="35%" stop-color="#e0662a" stop-opacity="0.5"/>
+      <stop offset="100%" stop-color="#d4462f" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="g-far" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#3d1710"/>
+      <stop offset="100%" stop-color="#170809"/>
+    </linearGradient>
+    <linearGradient id="g-near" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0d0507"/>
+      <stop offset="100%" stop-color="#050304"/>
+    </linearGradient>
+    <linearGradient id="g-fade" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#050506" stop-opacity="0.55"/>
+      <stop offset="20%" stop-color="#050506" stop-opacity="0"/>
+      <stop offset="80%" stop-color="#050506" stop-opacity="0"/>
+      <stop offset="100%" stop-color="#050506" stop-opacity="0.8"/>
+    </linearGradient>
+    <filter id="f-soft" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="26"/>
+    </filter>
+    <filter id="f-haze" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="52"/>
+    </filter>
+    <filter id="f-grain">
+      <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="3"/>
+      <feColorMatrix type="saturate" values="0"/>
+    </filter>
+  </defs>
+
+  <g transform="scale(1.33333) translate(0 -450)">
+  <rect width="900" height="1600" fill="url(#g-sky)"/>
+  <ellipse cx="450" cy="1055" rx="430" ry="330" fill="url(#g-sun)"/>
+
+  <!-- distant ridgeline -->
+  <path d="M0 1010 L118 930 L214 978 L322 892 L430 958 L540 884 L648 954 L760 902 L900 968 L900 1600 L0 1600 Z"
+        fill="url(#g-far)" opacity="0.85"/>
+
+  <!-- the great arch -->
+  <g opacity="0.96">
+    <path d="M262 1080 L262 690 Q450 512 638 690 L638 1080 L566 1080 L566 726 Q450 606 334 726 L334 1080 Z" fill="#0b0406"/>
+    <path d="M262 1080 L262 690 Q450 512 638 690 L638 1080 L566 1080 L566 726 Q450 606 334 726 L334 1080 Z"
+          fill="none" stroke="#e0aa4e" stroke-opacity="0.22" stroke-width="2"/>
+    <rect x="240" y="1064" width="420" height="26" fill="#080405"/>
+    <rect x="222" y="1088" width="456" height="18" fill="#060304"/>
+  </g>
+
+  <!-- haze through the opening -->
+  <ellipse cx="450" cy="900" rx="150" ry="200" fill="#ff9a4d" opacity="0.16" filter="url(#f-haze)"/>
+
+  <!-- lone figure -->
+  <g fill="#050304">
+    <ellipse cx="450" cy="1078" rx="34" ry="7" opacity="0.55"/>
+    <path d="M444 1076 L444 1012 L438 986 L444 962 Q450 950 456 962 L462 986 L456 1012 L456 1076 Z"/>
+    <circle cx="450" cy="950" r="11"/>
+    <path d="M462 972 L486 1032 L480 1036 L456 984 Z"/>
+  </g>
+
+  <!-- near ground -->
+  <path d="M0 1180 L150 1148 L318 1176 L470 1140 L640 1178 L810 1146 L900 1170 L900 1600 L0 1600 Z" fill="url(#g-near)"/>
+
+  <!-- broken pillars -->
+  <g fill="#070405">
+    <path d="M96 1600 L96 1268 L146 1240 L152 1600 Z"/>
+    <path d="M752 1600 L748 1322 L800 1290 L806 1600 Z"/>
+  </g>
+
+  <!-- embers -->
+  <g fill="#ffb060">
+    <circle cx="196" cy="1042" r="2.6" opacity="0.85"/>
+    <circle cx="268" cy="922" r="1.9" opacity="0.6"/>
+    <circle cx="336" cy="1128" r="2.2" opacity="0.7"/>
+    <circle cx="392" cy="836" r="1.6" opacity="0.5"/>
+    <circle cx="512" cy="1006" r="2.9" opacity="0.9"/>
+    <circle cx="586" cy="884" r="1.8" opacity="0.55"/>
+    <circle cx="654" cy="1094" r="2.4" opacity="0.75"/>
+    <circle cx="722" cy="960" r="1.7" opacity="0.5"/>
+    <circle cx="150" cy="1210" r="2.1" opacity="0.65"/>
+    <circle cx="806" cy="1176" r="2.3" opacity="0.6"/>
+    <circle cx="430" cy="1244" r="1.9" opacity="0.5"/>
+    <circle cx="600" cy="1300" r="2.5" opacity="0.55"/>
+  </g>
+  <g fill="#ffd9a0" filter="url(#f-soft)" opacity="0.5">
+    <circle cx="512" cy="1006" r="7"/>
+    <circle cx="196" cy="1042" r="6"/>
+    <circle cx="654" cy="1094" r="6"/>
+  </g>
+
+  </g>
+
+  <rect width="1200" height="1200" fill="url(#g-fade)"/>
+  <rect width="1200" height="1200" filter="url(#f-grain)" opacity="0.05"/>
+</svg>
