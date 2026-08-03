@@ -17,7 +17,7 @@ export const PROFILE = {
   role: "Game & Software Developer",
   location: "Teresina, Piauí — Brasil",
   languages: ["Português", "English", "日本語"],
-  bio: "Desenvolvedor de jogos e software. Construo mundos em Unity e ferramentas que resolvem problemas reais — do controle de estoque em produção ao RPG de terminal escrito em C++ para aprender a linguagem do jeito difícil.",
+  bio: "Desenvolvedor de jogos e software. Construo mundos em Unity e ferramentas que resolvem problemas reais — do jogo de terror que assombra uma ilha que nunca envelhece ao sistema de estoque que precisa fechar a conta no fim do dia.",
   orgs: [
     {
       name: "By The Sword",
@@ -54,7 +54,7 @@ export const CATEGORIES: Category[] = [
     labelJp: "ゲーム",
     tagline: "Mundos jogáveis",
     description:
-      "Projetos completos de jogo — de protótipos em GameMaker a produções em Unity. Alguns são jogáveis direto no navegador.",
+      "Projetos completos de jogo, do protótipo à produção — todos construídos em Unity, sozinho ou pelo estúdio By The Sword.",
     accent: "#d4462f",
     art: "/art/games.svg",
   },
@@ -65,7 +65,7 @@ export const CATEGORIES: Category[] = [
     labelJp: "ソフトウェア",
     tagline: "Ferramentas em produção",
     description:
-      "Sistemas web, back-ends e ferramentas de modding. Software que roda para alguém além de mim.",
+      "Sistemas web, back-ends e automação com IA. Software que roda para alguém além de mim.",
     accent: "#2fb0c9",
     art: "/art/softwares.svg",
   },
@@ -131,8 +131,8 @@ export const PROJECTS: Project[] = [
     slug: "neverland",
     title: "Neverland",
     repo: "TucanoiDEV/Neverland",
-    categories: ["games", "csharp"],
-    year: "2025",
+    categories: ["games"],
+    year: "2026",
     engine: "Unity",
     role: "Game Design & Programação",
     summary:
@@ -142,10 +142,25 @@ export const PROJECTS: Project[] = [
     featured: true,
   },
   {
+    slug: "seven-gateways",
+    title: "The 7 Gateways To Sin",
+    repo: null,
+    private: true,
+    categories: ["games"],
+    year: "2026",
+    engine: "Unity",
+    role: "Solo",
+    summary:
+      "Projeto em desenvolvimento fechado. Repositório privado — detalhes em breve.",
+    tags: ["Unity", "Em desenvolvimento"],
+    status: "wip",
+  },
+  {
     slug: "peso-do-casco",
     title: "Peso do Casco",
     repo: "By-The-Sword/PesoDoCasco",
-    categories: ["games", "csharp"],
+    private: true,
+    categories: ["games"],
     year: "2025",
     engine: "Unity 6000.3",
     role: "By The Sword — Desenvolvimento",
@@ -156,37 +171,51 @@ export const PROJECTS: Project[] = [
     featured: true,
   },
   {
+    slug: "8-slices-of-pie",
+    title: "8 Slices of Pie",
+    repo: "By-The-Sword/8-Slices-of-Pie",
+    categories: ["games"],
+    year: "2026",
+    engine: "Unity",
+    role: "By The Sword — Desenvolvimento",
+    summary:
+      "Projeto mais recente do estúdio By The Sword, em Unity. Produção no início — o repositório acabou de ser aberto.",
+    tags: ["Unity", "C#", "By The Sword"],
+    status: "wip",
+  },
+  {
     slug: "theadus-wonderland",
     title: "Theadus Wonderland",
     repo: "By-The-Sword/Theadus-Wonderland",
-    categories: ["games", "csharp"],
-    year: "2024",
+    private: true,
+    categories: ["games"],
+    year: "2025",
     engine: "Unity",
     role: "By The Sword — Programação",
     summary:
       "Jogo de RPG em ambientação medieval, construído no estúdio By The Sword.",
     tags: ["Unity", "C#", "RPG", "Medieval"],
-    status: "wip",
+    status: "released",
   },
   {
-    slug: "bullet-heaven",
-    title: "Bullet Heaven",
-    repo: "TucanoiDEV/Bullet-Heaven",
-    categories: ["games", "csharp"],
-    year: "2024",
+    slug: "ruy-leite",
+    title: "Ruy Leite",
+    repo: "TucanoiDEV/RuyLeite-game",
+    categories: ["games"],
+    year: "2025",
     engine: "Unity",
     role: "Solo",
     summary:
-      "Survivor-like de hordas: inimigos infinitos, upgrades por wave e a tela tomada por projéteis.",
-    tags: ["Unity", "C#", "Arcade", "Roguelite"],
+      "Projeto em Unity com trabalho pesado de shader — o repositório é dominado por ShaderLab.",
+    tags: ["Unity", "ShaderLab", "Shaders"],
     status: "released",
   },
   {
     slug: "frogger",
     title: "Frogger",
     repo: "TucanoiDEV/Frogger",
-    categories: ["games", "csharp"],
-    year: "2024",
+    categories: ["games"],
+    year: "2026",
     engine: "Unity",
     role: "Solo",
     summary:
@@ -194,165 +223,44 @@ export const PROJECTS: Project[] = [
     tags: ["Unity", "C#", "Arcade", "Remake"],
     status: "released",
   },
-  {
-    slug: "ruy-leite",
-    title: "Ruy Leite",
-    repo: "TucanoiDEV/RuyLeite-game",
-    categories: ["games", "csharp"],
-    year: "2024",
-    engine: "Unity",
-    role: "Solo",
-    summary:
-      "Projeto em Unity com trabalho pesado de shader — o repositório é dominado por ShaderLab.",
-    tags: ["Unity", "ShaderLab", "Shaders"],
-    status: "wip",
-  },
-  {
-    slug: "kings-and-pigs",
-    title: "Kings & Pigs",
-    repo: "TucanoiDEV/Kings-and-Pigs",
-    categories: ["games"],
-    year: "2023",
-    engine: "GameMaker",
-    role: "Solo",
-    summary:
-      "Meu segundo projeto em GameMaker — plataforma 2D com combate, já com estrutura de fases montada.",
-    tags: ["GameMaker", "GML", "Plataforma 2D"],
-    status: "released",
-  },
-  {
-    slug: "primeiro-projeto-gamemaker",
-    title: "Primeiro Projeto",
-    repo: "TucanoiDEV/Primeiro-Projeto-GameMaker",
-    categories: ["games"],
-    year: "2023",
-    engine: "GameMaker",
-    role: "Solo",
-    summary:
-      "O começo de tudo: primeiros testes em GameMaker antes de encarar um projeto de verdade.",
-    tags: ["GameMaker", "GML", "Estudo"],
-    status: "archived",
-  },
-  {
-    slug: "seven-gateways",
-    title: "The 7 Gateways To Sin",
-    repo: null,
-    private: true,
-    categories: ["games"],
-    year: "2025",
-    engine: "Unity",
-    role: "Solo",
-    summary:
-      "Projeto em desenvolvimento fechado. Repositório privado — detalhes em breve.",
-    tags: ["Unity", "Em desenvolvimento"],
-    status: "wip",
-  },
 
   // ------------------------------------------------------------ SOFTWARES
+  // TODO: título, stack e descrição definitivos pendentes de confirmação.
   {
-    slug: "armazem-machado",
-    title: "Armazém Machado",
-    repo: null,
+    slug: "estoque-et",
+    title: "Estoque ET",
+    repo: "TucanoiDEV/estoque_et",
     private: true,
     categories: ["softwares"],
-    year: "2025",
-    engine: "React + TypeScript",
-    role: "Solo — full stack",
+    year: "2026",
+    engine: "Web",
+    role: "Solo",
     summary:
-      "Sistema de gerenciamento de estoque em tempo real, rodando em produção. React + TypeScript no front, Supabase como back-end e autenticação, deploy na Vercel.",
-    tags: ["React", "TypeScript", "Supabase", "Vercel", "Produção"],
-    status: "released",
+      "Sistema de controle de estoque em desenvolvimento fechado. Repositório privado — ficha completa em breve.",
+    tags: ["Web", "Estoque", "Privado"],
+    status: "wip",
     featured: true,
   },
   {
     slug: "prospecta-sdr",
     title: "Prospecta SDR",
     repo: "Prospecta-AI/sdr-backend-jd",
+    private: true,
     categories: ["softwares"],
-    year: "2025",
+    year: "2026",
     engine: "Python + FastAPI",
     role: "Prospecta AI — fundador",
     summary:
-      "Plataforma de automação comercial com IA. Back-end em Python com migrações Alembic e empacotamento Docker, somado a um front-end dedicado.",
+      "Plataforma de automação comercial com IA. Back-end em Python com migrações Alembic e empacotamento Docker, somado a um front-end dedicado. Ambos os repositórios são privados.",
     tags: ["Python", "FastAPI", "Docker", "IA", "Alembic"],
-    status: "wip",
-    links: [
-      {
-        label: "Front-end",
-        href: "https://github.com/Prospecta-AI/sdr-frontend-jd",
-      },
-    ],
-  },
-  {
-    slug: "sh2-usmap",
-    title: "SH2 Remake — Modding Tools",
-    repo: "TucanoiDEV/SillentHill2Remake_usmap",
-    categories: ["softwares"],
-    year: "2024",
-    engine: "Unreal / Blender",
-    role: "Solo",
-    summary:
-      "Arquivos usmap e UEFormat para Blender que abrem o caminho para criar mods de Silent Hill 2 Remake.",
-    tags: ["Unreal Engine", "Blender", "Modding", "Ferramentas"],
-    status: "released",
-  },
-  {
-    slug: "portfolio",
-    title: "Este Portfólio",
-    repo: "TucanoiDEV/Portfolio",
-    categories: ["softwares"],
-    year: "2026",
-    engine: "Next.js",
-    role: "Solo",
-    summary:
-      "O site que você está lendo. Next.js e Tailwind, painéis diagonais em CSS puro e dados vindos ao vivo da API do GitHub.",
-    tags: ["Next.js", "TypeScript", "Tailwind", "Vercel"],
-    status: "released",
-  },
-
-  // ----------------------------------------------------------------- C#
-  {
-    slug: "criador-de-personagem-rpg",
-    title: "Criador de Personagem RPG",
-    repo: "By-The-Sword/CriadorDePersonagemRPG",
-    categories: ["csharp"],
-    year: "2023",
-    engine: "C# / .NET",
-    role: "By The Sword — Projeto de preparação",
-    summary:
-      "Programa de criação de personagem no estilo RPG em C#, primeiro projeto de preparação do estúdio.",
-    tags: ["C#", ".NET", "RPG", "Console"],
-    status: "released",
-  },
-  {
-    slug: "oficina-indie",
-    title: "Oficina Indie",
-    repo: "By-The-Sword/Oficina-indie",
-    categories: ["csharp", "games"],
-    year: "2024",
-    engine: "Unity",
-    role: "Estudo dirigido",
-    summary:
-      "Coletânea de projetos construídos ao longo do curso Oficina Indie — cada um atacando uma mecânica diferente.",
-    tags: ["Unity", "C#", "Estudo"],
-    status: "study",
-  },
-
-  // ---------------------------------------------------------------- C++
-  {
-    slug: "rpg-console",
-    title: "RPG Console",
-    repo: "TucanoiDEV/rpgConsole",
-    categories: ["cpp", "games"],
-    year: "2024",
-    engine: "C++ / Terminal",
-    role: "Solo",
-    summary:
-      "RPG de terminal escrito para aprender C++ na prática: criação de personagem, exploração, batalha contra chefe e um sistema próprio de classes e raças.",
-    tags: ["C++", "Terminal", "RPG", "Sistemas"],
     status: "wip",
     featured: true,
   },
+
+  // --------------------------------------------------- C# / C++ (vazias)
+  // As frentes 03 e 04 existem na home mas ainda não têm projeto atribuído.
+  // Para preenchê-las, basta acrescentar "csharp" ou "cpp" ao `categories`
+  // de um projeto acima — ou criar entradas novas aqui.
 ];
 
 export const PROJECT_MAP = Object.fromEntries(

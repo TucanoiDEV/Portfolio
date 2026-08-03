@@ -60,7 +60,7 @@ export default async function CategoryPage({ params }: PageProps) {
       {/* ---------------------------------------------------------- BANNER */}
       <section className="relative flex min-h-[62svh] items-end overflow-hidden border-b border-iron">
         <div
-          className="absolute inset-0 scale-105 opacity-75"
+          className="absolute inset-0 scale-105 opacity-100"
           style={{
             backgroundImage: `url(${category.art})`,
             backgroundSize: "cover",
@@ -68,7 +68,7 @@ export default async function CategoryPage({ params }: PageProps) {
             animation: "kenburns 26s ease-in-out infinite alternate",
           }}
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-void via-void/60 to-void/25" />
+        <div className="absolute inset-0 bg-gradient-to-t from-void via-void/18 to-void/5" />
         <div
           className="absolute inset-x-0 bottom-0 h-px"
           style={{
@@ -132,7 +132,13 @@ export default async function CategoryPage({ params }: PageProps) {
       <section className="bg-void">
         <div className="mx-auto max-w-[1600px] px-5 py-16 md:px-10 md:py-24">
           {projects.length === 0 ? (
-            <p className="text-ash">Nada publicado nesta frente ainda.</p>
+            <div className="border border-iron bg-ink p-8 md:p-12">
+              <p className="eyebrow">Em curadoria</p>
+              <p className="mt-4 max-w-lg text-sm leading-relaxed text-bone">
+                Esta frente ainda não tem projeto publicado. O trabalho existe —
+                falta escolher o que entra aqui.
+              </p>
+            </div>
           ) : (
             <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
               {projects.map((project, index) => (

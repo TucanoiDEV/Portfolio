@@ -43,7 +43,9 @@ export function coverPosition(slug: string) {
 export function coverVariant(slug: string) {
   const hash = hashOf(slug);
   const hue = (hash % 25) - 12;
-  const brightness = 0.9 + ((hash >> 5) % 28) / 100;
+  // Spread stays upward of 1: the variation should separate the cards, not
+  // darken them — the covers already sit under a gradient and the vignette.
+  const brightness = 0.96 + ((hash >> 5) % 24) / 100;
   return `hue-rotate(${hue}deg) brightness(${brightness.toFixed(2)})`;
 }
 
@@ -102,10 +104,10 @@ export function ProjectCard({
                 ? undefined
                 : { objectPosition: coverPosition(project.slug) }
             }
-            className="h-full w-full object-cover opacity-90 grayscale-[0.3] transition-all duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.1] group-hover:opacity-100 group-hover:grayscale-0"
+            className="h-full w-full object-cover grayscale-[0.035] transition-all duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.1] group-hover:grayscale-0"
           />
         </div>
-        <div className="absolute inset-0 bg-gradient-to-t from-ink via-ink/15 to-transparent" />
+        <div className="absolute inset-0 bg-gradient-to-t from-ink/85 via-ink/4 to-transparent" />
 
         <div className="absolute top-3 left-3 flex flex-wrap gap-2">
           <span

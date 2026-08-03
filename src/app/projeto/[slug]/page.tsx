@@ -94,14 +94,14 @@ export default async function ProjectPage({ params }: PageProps) {
       {/* ----------------------------------------------------------- HERO */}
       <section className="relative flex min-h-[68svh] items-end overflow-hidden border-b border-iron">
         <div
-          className="absolute inset-0 scale-105 opacity-70"
+          className="absolute inset-0 scale-105 opacity-100"
           style={{
             backgroundImage: `url(${coverFor(project)})`,
             backgroundSize: "cover",
             backgroundPosition: coverPosition(project.slug),
           }}
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-void via-void/70 to-void/30" />
+        <div className="absolute inset-0 bg-gradient-to-t from-void via-void/20 to-void/8" />
 
         <div className="relative mx-auto w-full max-w-[1600px] px-5 pt-32 pb-14 md:px-10 md:pt-40 md:pb-20">
           <nav className="flex flex-wrap items-center gap-3 font-mono text-[11px] text-ash">

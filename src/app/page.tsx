@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { CategoryPreview } from "@/components/CategoryPreview";
 import { HeroPanels } from "@/components/HeroPanels";
 import { ProjectCard } from "@/components/ProjectCard";
 import { Reveal } from "@/components/Reveal";
@@ -8,8 +9,10 @@ import {
   PROFILE,
   PROJECTS,
   categoryCount,
+  projectsByCategory,
+  type CategoryId,
 } from "@/lib/content";
-import { getRepo, getUser } from "@/lib/github";
+import { getRepo, getUser, type RepoMeta } from "@/lib/github";
 import { listAvailableBuilds } from "@/lib/builds";
 
 export const revalidate = 3600;
@@ -18,14 +21,42 @@ export default async function HomePage() {
   const featured = PROJECTS.filter((project) => project.featured);
   const builds = listAvailableBuilds();
 
-  const [user, metas] = await Promise.all([
+  // Every project's metadata, once: the hero blades now unfold into the full
+  // section listings, so the featured strip is no longer the only consumer.
+  // Fetches are deduplicated and revalidated by `github.ts`.
+  const [user, allMetas] = await Promise.all([
     getUser(GITHUB_USER),
     Promise.all(
-      featured.map((project) =>
+      PROJECTS.map((project) =>
         project.repo && !project.private ? getRepo(project.repo) : null,
       ),
     ),
   ]);
+
+  const metaOf = new Map<string, RepoMeta | null>(
+    PROJECTS.map((project, index) => [project.slug, allMetas[index]]),
+  );
+  const isPlayable = (webgl?: string) => !!webgl && builds.has(webgl);
+
+  const metas = featured.map((project) => metaOf.get(project.slug) ?? null);
+
+  /* Server-rendered body for each blade. Passing elements (not data) into the
+     client rail keeps ProjectCard on the server, GitHub token and all. */
+  const heroPanels = Object.fromEntries(
+    CATEGORIES.map((category) => {
+      const projects = projectsByCategory(category.id);
+      return [
+        category.id,
+        <CategoryPreview
+          key={category.id}
+          category={category}
+          projects={projects}
+          metas={projects.map((project) => metaOf.get(project.slug) ?? null)}
+          playable={projects.map((project) => isPlayable(project.webgl))}
+        />,
+      ];
+    }),
+  ) as Partial<Record<CategoryId, React.ReactNode>>;
 
   const publicRepos = PROJECTS.filter((p) => p.repo && !p.private).length;
 
@@ -48,11 +79,12 @@ export default async function HomePage() {
           </p>
         </div>
 
-        <HeroPanels />
+        <HeroPanels panels={heroPanels} />
 
-        {/* Intro line, sitting above the blades. */}
+        {/* Intro line, sitting above the blades. `hero-overlay` fades it out
+            while a blade is open — the open panel owns the screen then. */}
         <div
-          className="pointer-events-none absolute inset-x-0 z-20 hidden flex-col items-center px-6 text-center md:flex"
+          className="hero-overlay pointer-events-none absolute inset-x-0 z-20 hidden flex-col items-center px-6 text-center md:flex"
           style={{ top: "calc(var(--header-h) + 4vh)" }}
         >
           <p className="eyebrow anim-track-in" style={{ animationDelay: "0.7s" }}>
@@ -75,7 +107,7 @@ export default async function HomePage() {
         {/* Scroll cue, pinned to the right edge at mid-height — every blade
             bottom-aligns its own label, so that band is the only clear space. */}
         <div
-          className="anim-fade-in pointer-events-none absolute top-1/2 right-5 z-20 hidden -translate-y-1/2 flex-col items-center gap-3 md:flex"
+          className="hero-overlay anim-fade-in pointer-events-none absolute top-1/2 right-5 z-20 hidden -translate-y-1/2 flex-col items-center gap-3 md:flex"
           style={{ animationDelay: "1.6s" }}
         >
           <span
@@ -154,7 +186,8 @@ export default async function HomePage() {
               </h2>
             </div>
             <p className="max-w-sm text-sm leading-relaxed text-ash">
-              O recorte que melhor representa o que faço — um de cada frente.
+              O recorte que melhor representa o que faço agora — dois jogos e
+              dois sistemas.
             </p>
           </Reveal>
 
