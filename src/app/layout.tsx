@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Inter, Oswald } from "next/font/google";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
+import { SiteIntro } from "@/components/SiteIntro";
 import { PROFILE } from "@/lib/content";
 import "./globals.css";
 
@@ -9,7 +10,10 @@ const oswald = Oswald({
   variable: "--font-oswald",
   subsets: ["latin"],
   display: "swap",
-  weight: ["300", "400", "500", "600", "700"],
+  // Only the three the stylesheet actually asks for: 400 (.eyebrow), 600
+  // (.display) and 700 (the header wordmark). The other two were two more font
+  // files fetched on first paint and never used.
+  weight: ["400", "600", "700"],
 });
 
 const inter = Inter({
@@ -86,6 +90,9 @@ export default function RootLayout({
         <SiteFooter />
         <div className="grain" aria-hidden="true" />
         <div className="vignette" aria-hidden="true" />
+        {/* Last in the body and above every other layer — it is what the page
+            is seen through for the first second and a half. */}
+        <SiteIntro />
       </body>
     </html>
   );

@@ -23,13 +23,12 @@
       <stop offset="80%" stop-color="#050506" stop-opacity="0"/>
       <stop offset="100%" stop-color="#050506" stop-opacity="0.8"/>
     </linearGradient>
-    <filter id="p-glow" x="-50%" y="-50%" width="200%" height="200%">
-      <feGaussianBlur stdDeviation="20"/>
-    </filter>
-    <filter id="p-grain">
-      <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="3"/>
-      <feColorMatrix type="saturate" values="0"/>
-    </filter>
+    <!-- Gradient glow instead of a blur filter; see games.svg for the reason. -->
+    <radialGradient id="p-bloom">
+      <stop offset="0%" stop-color="#8fc4ff" stop-opacity="0.95"/>
+      <stop offset="36%" stop-color="#8fc4ff" stop-opacity="0.42"/>
+      <stop offset="100%" stop-color="#8fc4ff" stop-opacity="0"/>
+    </radialGradient>
   </defs>
 
   <g transform="scale(1.33333) translate(0 -350)">
@@ -61,7 +60,7 @@
     <path d="M534 716 L618 674 L618 842 L534 884 Z" fill="#0a1526" stroke="#5f9ee8" stroke-opacity="0.35"/>
     <circle cx="450" cy="800" r="42" fill="none" stroke="#8fc4ff" stroke-opacity="0.75" stroke-width="2"/>
     <circle cx="450" cy="800" r="20" fill="#8fc4ff" fill-opacity="0.9"/>
-    <circle cx="450" cy="800" r="26" fill="#8fc4ff" filter="url(#p-glow)" opacity="0.65"/>
+    <circle cx="450" cy="800" r="66" fill="url(#p-bloom)" opacity="0.65"/>
   </g>
 
   <!-- pointer chain -->
@@ -99,5 +98,5 @@
   </g>
 
   <rect width="1200" height="1200" fill="url(#p-fade)"/>
-  <rect width="1200" height="1200" filter="url(#p-grain)" opacity="0.05"/>
+  <!-- Grain removed: the page-wide `.grain` layer already covers this. -->
 </svg>

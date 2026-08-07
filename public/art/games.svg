@@ -32,16 +32,20 @@
       <stop offset="80%" stop-color="#050506" stop-opacity="0"/>
       <stop offset="100%" stop-color="#050506" stop-opacity="0.8"/>
     </linearGradient>
-    <filter id="f-soft" x="-30%" y="-30%" width="160%" height="160%">
-      <feGaussianBlur stdDeviation="26"/>
-    </filter>
-    <filter id="f-haze" x="-30%" y="-30%" width="160%" height="160%">
-      <feGaussianBlur stdDeviation="52"/>
-    </filter>
-    <filter id="f-grain">
-      <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="3"/>
-      <feColorMatrix type="saturate" values="0"/>
-    </filter>
+    <!-- Glows are gradients, not blurs. A feGaussianBlur forces the renderer to
+         rasterise this file through a filter chain every time it is drawn, and
+         this art is drawn full-screen behind an animated hero — a radial fade
+         costs nothing and lands within a hair of the same image. -->
+    <radialGradient id="g-haze">
+      <stop offset="0%" stop-color="#ff9a4d" stop-opacity="0.15"/>
+      <stop offset="45%" stop-color="#ff9a4d" stop-opacity="0.08"/>
+      <stop offset="100%" stop-color="#ff9a4d" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="g-bloom">
+      <stop offset="0%" stop-color="#ffd9a0" stop-opacity="0.6"/>
+      <stop offset="35%" stop-color="#ffd9a0" stop-opacity="0.2"/>
+      <stop offset="100%" stop-color="#ffd9a0" stop-opacity="0"/>
+    </radialGradient>
   </defs>
 
   <g transform="scale(1.33333) translate(0 -450)">
@@ -62,7 +66,7 @@
   </g>
 
   <!-- haze through the opening -->
-  <ellipse cx="450" cy="900" rx="150" ry="200" fill="#ff9a4d" opacity="0.16" filter="url(#f-haze)"/>
+  <ellipse cx="450" cy="900" rx="254" ry="304" fill="url(#g-haze)"/>
 
   <!-- lone figure -->
   <g fill="#050304">
@@ -96,14 +100,17 @@
     <circle cx="430" cy="1244" r="1.9" opacity="0.5"/>
     <circle cx="600" cy="1300" r="2.5" opacity="0.55"/>
   </g>
-  <g fill="#ffd9a0" filter="url(#f-soft)" opacity="0.5">
-    <circle cx="512" cy="1006" r="7"/>
-    <circle cx="196" cy="1042" r="6"/>
-    <circle cx="654" cy="1094" r="6"/>
+  <g fill="url(#g-bloom)" opacity="0.5">
+    <circle cx="512" cy="1006" r="59"/>
+    <circle cx="196" cy="1042" r="58"/>
+    <circle cx="654" cy="1094" r="58"/>
   </g>
 
   </g>
 
   <rect width="1200" height="1200" fill="url(#g-fade)"/>
-  <rect width="1200" height="1200" filter="url(#f-grain)" opacity="0.05"/>
+  <!-- The film grain that used to live here was a full-canvas feTurbulence:
+       procedural noise recomputed on every rasterisation of this file, at every
+       size it is drawn. The site already lays one grain layer over the whole
+       page (`.grain`), so this was paying for the same texture a second time. -->
 </svg>

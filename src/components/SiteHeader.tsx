@@ -35,8 +35,11 @@ export function SiteHeader() {
     <>
       <header
         className={`fixed inset-x-0 top-0 z-50 transition-all duration-500 ${
+          // No backdrop blur: it re-filtered a full-width strip of the page on
+          // every scroll frame, and behind 92% opaque near-black there was
+          // nothing left to see through it anyway.
           scrolled || !isHome
-            ? "border-b border-iron/80 bg-void/85 backdrop-blur-md"
+            ? "border-b border-iron/80 bg-void/92"
             : "border-b border-transparent bg-gradient-to-b from-black/70 to-transparent"
         }`}
         style={{ height: "var(--header-h)" }}
@@ -46,6 +49,27 @@ export function SiteHeader() {
             href="/"
             className="group flex items-center gap-3"
             aria-label="Início"
+            onClick={(event) => {
+              // A modified click is a request for a new tab; let it be a link.
+              if (
+                !isHome ||
+                event.metaKey ||
+                event.ctrlKey ||
+                event.shiftKey ||
+                event.altKey ||
+                event.button !== 0
+              ) {
+                return;
+              }
+              // Already at "/": there is no route change to make, so a plain
+              // click reads as dead — an open hero blade or the mobile menu
+              // just stays put. Take it as "back to the top of the site" and
+              // undo both. `hero:close` is answered by <HeroPanels>.
+              event.preventDefault();
+              window.dispatchEvent(new Event("hero:close"));
+              setOpenedAt(null);
+              window.scrollTo({ top: 0, behavior: "smooth" });
+            }}
           >
             <span className="block h-6 w-[3px] bg-parchment transition-all duration-500 group-hover:h-8" />
             <span className="display text-[15px] leading-none font-bold tracking-[0.16em] md:text-[19px]">
@@ -141,7 +165,7 @@ export function SiteHeader() {
       </header>
 
       <div
-        className={`fixed inset-0 z-40 bg-void/97 backdrop-blur-lg transition-all duration-500 lg:hidden ${
+        className={`fixed inset-0 z-40 bg-void/97 transition-all duration-500 lg:hidden ${
           menuOpen
             ? "pointer-events-auto opacity-100"
             : "pointer-events-none opacity-0"

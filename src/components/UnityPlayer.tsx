@@ -164,7 +164,10 @@ export function UnityPlayer({
         <button
           type="button"
           onClick={() => instanceRef.current?.SetFullscreen(1)}
-          className="absolute right-3 bottom-3 border border-steel bg-void/80 px-3 py-1.5 font-mono text-[11px] tracking-wider text-parchment backdrop-blur-sm transition-colors hover:border-parchment"
+          // No backdrop blur: this button sits over a live WebGL canvas, where
+          // the blur would force the compositor to read the frame back every
+          // time the game paints.
+          className="absolute right-3 bottom-3 border border-steel bg-void/90 px-3 py-1.5 font-mono text-[11px] tracking-wider text-parchment transition-colors hover:border-parchment"
         >
           ⛶ TELA CHEIA
         </button>

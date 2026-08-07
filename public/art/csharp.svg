@@ -26,13 +26,12 @@
       <stop offset="80%" stop-color="#050506" stop-opacity="0"/>
       <stop offset="100%" stop-color="#050506" stop-opacity="0.8"/>
     </linearGradient>
-    <filter id="c-glow" x="-50%" y="-50%" width="200%" height="200%">
-      <feGaussianBlur stdDeviation="24"/>
-    </filter>
-    <filter id="c-grain">
-      <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="3"/>
-      <feColorMatrix type="saturate" values="0"/>
-    </filter>
+    <!-- Gradient glow instead of a blur filter; see games.svg for the reason. -->
+    <radialGradient id="c-bloom">
+      <stop offset="0%" stop-color="#b881e0" stop-opacity="1"/>
+      <stop offset="58%" stop-color="#b881e0" stop-opacity="0.82"/>
+      <stop offset="100%" stop-color="#b881e0" stop-opacity="0"/>
+    </radialGradient>
   </defs>
 
   <g transform="scale(1.33333) translate(0 -294)">
@@ -63,7 +62,7 @@
     <path d="M450 464 L604 660 L450 1024 Z" fill="url(#c-face-b)" opacity="0.55"/>
     <path d="M450 464 L604 660 L450 1024 L296 660 Z" fill="none" stroke="#d9a8f5" stroke-opacity="0.7" stroke-width="2"/>
     <path d="M296 660 L604 660 M450 464 L450 1024" stroke="#d9a8f5" stroke-opacity="0.35" stroke-width="1.2"/>
-    <path d="M450 464 L604 660 L450 1024 L296 660 Z" fill="#b881e0" filter="url(#c-glow)" opacity="0.28"/>
+    <ellipse cx="450" cy="744" rx="202" ry="328" fill="url(#c-bloom)" opacity="0.28"/>
   </g>
 
   <!-- orbit rings -->
@@ -91,5 +90,5 @@
   </g>
 
   <rect width="1200" height="1200" fill="url(#c-fade)"/>
-  <rect width="1200" height="1200" filter="url(#c-grain)" opacity="0.05"/>
+  <!-- Grain removed: the page-wide `.grain` layer already covers this. -->
 </svg>

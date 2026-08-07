@@ -110,23 +110,27 @@ export function ProjectCard({
         <div className="absolute inset-0 bg-gradient-to-t from-ink/85 via-ink/4 to-transparent" />
 
         <div className="absolute top-3 left-3 flex flex-wrap gap-2">
+          {/* These badges carried `backdrop-blur-sm`. Three of them per card,
+              times a grid of cards, is a blur pass per badge over the cover art
+              underneath — paid again on every scroll frame. Opaquer plates read
+              the same against art this dark. */}
           <span
-            className="border px-2 py-1 font-mono text-[10px] tracking-wider backdrop-blur-sm"
+            className="border px-2 py-1 font-mono text-[10px] tracking-wider"
             style={{
               borderColor: `${accent}66`,
               color: accent,
-              background: "rgba(5,5,6,.55)",
+              background: "rgba(5,5,6,.78)",
             }}
           >
             {STATUS_LABEL[project.status]}
           </span>
           {playable && (
-            <span className="border border-parchment/50 bg-void/60 px-2 py-1 font-mono text-[10px] tracking-wider text-parchment backdrop-blur-sm">
+            <span className="border border-parchment/50 bg-void/80 px-2 py-1 font-mono text-[10px] tracking-wider text-parchment">
               ▶ JOGÁVEL
             </span>
           )}
           {project.private && (
-            <span className="border border-steel bg-void/60 px-2 py-1 font-mono text-[10px] tracking-wider text-ash backdrop-blur-sm">
+            <span className="border border-steel bg-void/80 px-2 py-1 font-mono text-[10px] tracking-wider text-ash">
               PRIVADO
             </span>
           )}

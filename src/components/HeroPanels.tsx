@@ -72,6 +72,17 @@ export function HeroPanels({ panels }: HeroPanelsProps) {
     return () => window.removeEventListener("keydown", onKey);
   }, [open, close]);
 
+  /* An open blade is a screen, but not a route — the URL is still "/". The
+     header's home link therefore has nothing to navigate to and would leave
+     the blade standing, so it asks for the fold through this event instead
+     (dispatched in <SiteHeader>). Focus is deliberately left where the click
+     put it: the reader is on their way to the header, not back to the blade. */
+  useEffect(() => {
+    const onRequestClose = () => setOpen(null);
+    window.addEventListener("hero:close", onRequestClose);
+    return () => window.removeEventListener("hero:close", onRequestClose);
+  }, []);
+
   /* Stacked on phones, the blade that opens can sit well below the fold — and
      it just grew by a screenful. Bring its top edge up under the header. */
   useEffect(() => {

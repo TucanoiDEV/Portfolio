@@ -31,6 +31,14 @@
 }
 
 :root {
+  /* Intro choreography. `--intro-open-at` is also when the hero blades are let
+     go, so they form through the opening gap instead of behind it.
+     The cut finishes at 0.68s and this is 0.82s: that beat of held stillness
+     between the line landing and the halves moving is what makes the sequence
+     read as cut-then-open rather than as one flash. */
+  --intro-open-at: 0.82s;
+  --intro-open-dur: 0.8s;
+
   --panel-skew: -11deg;
   /* Half the horizontal travel a skewed edge makes across a full-height panel:
      100vh * tan(11deg) / 2 ≈ 5.5vw at 16:9. Rounded up for taller windows. */
@@ -138,13 +146,132 @@ body {
 
 .grain {
   position: fixed;
-  inset: -150%;
+  /* Only as much overhang as the drift below actually uses: the keyframes move
+     at most 4% of the element's own size, so 6% of slack on each edge is enough
+     to keep the corners covered. It used to be -150% — a layer sixteen times
+     the viewport, kept in video memory and repainted for a texture nobody can
+     see at close range. */
+  inset: -6%;
   z-index: 90;
   pointer-events: none;
-  opacity: 0.009;
+  /* Carries the whole film grain now: the four key-art SVGs each used to bake
+     in their own turbulence pass, which is the same texture computed five
+     times over. Raised from 0.009 to cover for what they dropped. */
+  opacity: 0.032;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   animation: grain-drift 700ms steps(1) infinite;
   will-change: transform;
+}
+
+/* ==========================================================================
+   INTRO — the page is cut open
+   Black, then a hairline draws itself across the centre at a constant speed,
+   then the two halves part along the cut. Timings live in variables because
+   the hero blades read them too: their entrance is held until the halves start
+   moving, so the signature animation of the home page is not spent behind a
+   black screen.
+   ========================================================================== */
+
+.intro {
+  position: fixed;
+  inset: 0;
+  /* Over the header (50), the vignette (80) and the grain (90). The skip link
+     stays reachable above it at 100, and nothing here takes a click anyway. */
+  z-index: 95;
+  pointer-events: none;
+  /* A zero-length animation used as a timer: the moment the halves have
+     finished travelling, the whole overlay stops being rendered. `forwards`
+     is what makes that stick. */
+  animation: intro-clear 0s linear
+    calc(var(--intro-open-at) + var(--intro-open-dur)) forwards;
+}
+
+@keyframes intro-clear {
+  to {
+    visibility: hidden;
+  }
+}
+
+.intro__half {
+  position: absolute;
+  inset-inline: 0;
+  /* The extra pixel is overlap: at odd viewport heights an exact 50/50 split
+     can leave a hairline of the page showing through the seam before the cut
+     is meant to happen. */
+  height: calc(50% + 1px);
+  background: var(--color-void);
+  animation-duration: var(--intro-open-dur);
+  animation-delay: var(--intro-open-at);
+  animation-timing-function: var(--ease-in-out-quint);
+  animation-fill-mode: forwards;
+}
+
+.intro__half--top {
+  top: 0;
+  animation-name: intro-part-up;
+}
+
+.intro__half--bottom {
+  bottom: 0;
+  animation-name: intro-part-down;
+}
+
+/* The cut itself. One line per half, laid on the inner edge of each: while the
+   halves are closed the two sit together and read as a single stroke, and when
+   the halves part each carries its own edge away — the line splits instead of
+   disappearing, which is what makes the screen look opened rather than wiped. */
+.intro__half::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    var(--color-parchment) 18%,
+    var(--color-parchment) 82%,
+    transparent
+  );
+  box-shadow: 0 0 10px rgba(233, 233, 228, 0.28);
+  /* Uncovered from the middle outwards, not scaled up from nothing.
+     `scaleX(0)` squeezed the whole gradient — and its glow — into a single
+     bright point, and a curve then sprang it open in a couple of frames: the
+     eye reads that as a flash, not as a cut being drawn. Clipping moves only
+     the edge, so the line's own brightness never changes while it opens.
+
+     `linear` on purpose: the two edges travel outwards at one constant speed
+     from the first frame to the last, with no acceleration at either end. An
+     eased cut arcs — it lunges and then settles. This one is drawn straight. */
+  clip-path: inset(0 50% 0 50%);
+  animation: intro-cut 0.6s linear 0.08s forwards;
+}
+
+.intro__half--top::after {
+  bottom: 0;
+}
+
+.intro__half--bottom::after {
+  top: 0;
+}
+
+@keyframes intro-cut {
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+/* 101% so the trailing edge clears the viewport completely — at 100% a
+   fractional device pixel can leave the last row of the half on screen. */
+@keyframes intro-part-up {
+  to {
+    transform: translateY(-101%);
+  }
+}
+
+@keyframes intro-part-down {
+  to {
+    transform: translateY(101%);
+  }
 }
 
 .vignette {
@@ -198,7 +325,12 @@ body {
   position: relative;
   flex: 1 1 0%;
   overflow: hidden;
-  transform: skewX(var(--panel-skew));
+  /* Held in a variable because the entrance keyframes have to reproduce it:
+     an animation on `transform` replaces the property outright, so a keyframe
+     that hardcoded the desktop shear would flip the mobile blades onto the
+     wrong axis for the length of the animation. */
+  --panel-transform: skewX(var(--panel-skew));
+  transform: var(--panel-transform);
   border-left: 1px solid rgba(255, 255, 255, 0.09);
   border-right: 1px solid rgba(0, 0, 0, 0.6);
   transition:
@@ -209,7 +341,10 @@ body {
        rate it is losing width instead of dropping out from under itself. */
     opacity 0.85s var(--ease-out-expo),
     filter 0.6s ease;
-  will-change: flex-grow, filter;
+  /* No will-change here on purpose. `flex-grow` is a layout property and cannot
+     be promoted, so hinting it bought nothing; hinting `filter` held four
+     full-screen compositor layers alive for the whole session to save one
+     frame at the start of a hover. */
 }
 
 /* Content sits inside the skewed panel, so it gets the inverse skew to stand
@@ -317,9 +452,11 @@ body {
 .hero-rail:not([data-open]):has(.hero-panel:hover) .hero-panel:not(:hover),
 .hero-rail:not([data-open]):has(.hero-panel:focus-within)
   .hero-panel:not(:focus-within) {
-  /* Enough desaturation to send the blade back a layer, not enough to drain
-     the art — the accent has to survive in the dimmed state too. */
-  filter: grayscale(0.14) brightness(0.87);
+  /* Fully drained: the three blades the cursor left behind go monochrome,
+     accents included. The filter sits on the panel (not the art layer) exactly
+     so the labels and accent rules lose their hue with it — only the engaged
+     blade keeps colour, and the contrast between them carries the choice. */
+  filter: grayscale(1) brightness(0.72);
 }
 
 /* No filter at all on the engaged blade: it keeps full colour, grows, and
@@ -333,7 +470,9 @@ body {
 .hero-panel:hover .hero-panel__art,
 .hero-panel:focus-within .hero-panel__art {
   transform: scale(1);
-  filter: grayscale(0.08) brightness(0.98);
+  /* The engaged blade drops the resting desaturation entirely — full colour,
+     no brightness cut, against three grey neighbours. */
+  filter: none;
 }
 
 /* An opened blade is the page now — it gets its art back in full. */
@@ -449,6 +588,13 @@ body {
   );
   opacity: 0;
   visibility: hidden;
+  /* Every section's full project listing is server-rendered inside its closed
+     blade. This tells the browser not to lay out or paint any of it until a
+     blade is actually opened — on the home page that is four listings' worth of
+     cards, images and text skipped on first paint. `inert` and
+     `visibility: hidden` already put this content out of reach, so nothing that
+     was reachable becomes less so. */
+  content-visibility: hidden;
   transition:
     opacity 0.45s ease,
     visibility 0s linear 0.45s;
@@ -459,6 +605,7 @@ body {
 .hero-panel[data-state="open"] .hero-panel__open {
   opacity: 1;
   visibility: visible;
+  content-visibility: visible;
   transition:
     opacity 0.5s ease 0.45s,
     visibility 0s;
@@ -589,8 +736,20 @@ body[data-hero-open] .hero-overlay {
 /* Panel intro — each blade drops in from above, staggered by --i. */
 @media (prefers-reduced-motion: no-preference) {
   .hero-panel {
-    animation: panel-drop 1.15s var(--ease-out-expo) backwards;
-    animation-delay: calc(var(--i) * 0.11s);
+    animation: panel-form 0.62s var(--ease-out-expo) backwards;
+    /* Held until the intro's halves start parting, then one blade every 0.15s.
+       The stagger is shorter than the wipe itself, so the four reveals overlap
+       into a single front travelling across the screen rather than four
+       separate panels taking turns. */
+    animation-delay: calc(var(--intro-open-at) + var(--i) * 0.15s);
+  }
+
+  /* The sheen already written for hover, reused as the light on the leading
+     edge of the wipe. It is clipped to the part of the blade that exists so
+     far, so it reads as the cut glowing as it opens. */
+  .hero-panel__blade {
+    animation: blade-sweep 1s var(--ease-out-expo) backwards;
+    animation-delay: calc(var(--intro-open-at) + var(--i) * 0.15s + 0.1s);
   }
 
   .hero-panel__art {
@@ -599,14 +758,21 @@ body[data-hero-open] .hero-overlay {
   }
 }
 
-@keyframes panel-drop {
+/* Each blade is cut open along its own diagonal instead of dropping in.
+   `clip-path` is applied in the element's own coordinate space, before the
+   shear — so a straight edge in the keyframe comes out on screen as the
+   panel's slant, and the reveal front runs down the diagonal. The slide is
+   small and along the same axis: the blade arrives as itself, already leaning.
+   Fill mode is `backwards`, not `forwards`, so no clipping context is left
+   behind on the panel once it has formed. */
+@keyframes panel-form {
   from {
-    opacity: 0;
-    transform: skewX(var(--panel-skew)) translateY(-100%);
+    clip-path: inset(0 100% 0 0);
+    transform: var(--panel-transform) translateX(-7%);
   }
   to {
-    opacity: 1;
-    transform: skewX(var(--panel-skew)) translateY(0);
+    clip-path: inset(0 0 0 0);
+    transform: var(--panel-transform) translateX(0);
   }
 }
 
@@ -635,7 +801,9 @@ body[data-hero-open] .hero-overlay {
   .hero-panel {
     flex: 1 1 auto;
     min-height: 20vh;
-    transform: skewY(-5deg);
+    /* Stacked, the shear flips axis. Redefining the variable is enough — the
+       base rule and the entrance keyframes both read it from here. */
+    --panel-transform: skewY(-5deg);
     border: 0;
     border-top: 1px solid rgba(255, 255, 255, 0.09);
   }
@@ -710,22 +878,10 @@ body[data-hero-open] .hero-overlay {
     padding-inline: 1.5rem;
   }
 
-  @media (prefers-reduced-motion: no-preference) {
-    .hero-panel {
-      animation-name: panel-drop-mobile;
-    }
-  }
-}
-
-@keyframes panel-drop-mobile {
-  from {
-    opacity: 0;
-    transform: skewY(-5deg) translateY(40px);
-  }
-  to {
-    opacity: 1;
-    transform: skewY(-5deg) translateY(0);
-  }
+  /* No mobile-specific entrance any more. The old one existed because the
+     desktop blades used to drop a full panel height, which is far too much
+     travel for a stacked band; the wipe reads the same at any size and now
+     follows the stacked shear on its own through `--panel-transform`. */
 }
 
 /* ==========================================================================
@@ -798,9 +954,17 @@ body[data-hero-open] .hero-overlay {
   .anim-track-in,
   .anim-line,
   .hero-panel,
+  .hero-panel__blade,
   .hero-panel__art,
   .grain {
     animation: none !important;
+  }
+
+  /* The intro is removed outright rather than added to the list above: its
+     animation is the only thing that gets the halves off the screen, so
+     cancelling it would leave the site behind a black curtain permanently. */
+  .intro {
+    display: none;
   }
 }
 
