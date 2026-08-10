@@ -2,6 +2,8 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { UnityBuild } from "@/lib/builds";
+import { dict } from "@/lib/dictionary";
+import type { Lang } from "@/lib/i18n";
 
 type UnityInstance = {
   SetFullscreen: (value: number) => void;
@@ -30,11 +32,14 @@ export function UnityPlayer({
   build,
   accent,
   title,
+  lang,
 }: {
   build: UnityBuild;
   accent: string;
   title: string;
+  lang: Lang;
 }) {
+  const t = dict(lang);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const instanceRef = useRef<UnityInstance | null>(null);
   const [status, setStatus] = useState<Status>("idle");
@@ -63,15 +68,15 @@ export function UnityPlayer({
           script.async = true;
           script.onload = () => resolve();
           script.onerror = () =>
-            reject(new Error("Falha ao carregar o loader da Unity."));
+            reject(new Error(t.player.errLoader));
           document.body.appendChild(script);
         });
       }
 
       const canvas = canvasRef.current;
-      if (!canvas) throw new Error("Canvas indisponível.");
+      if (!canvas) throw new Error(t.player.errCanvas);
       if (!window.createUnityInstance) {
-        throw new Error("createUnityInstance não foi registrado.");
+        throw new Error(t.player.errInstance);
       }
 
       const instance = await window.createUnityInstance(
@@ -92,11 +97,11 @@ export function UnityPlayer({
       setStatus("ready");
     } catch (error) {
       setMessage(
-        error instanceof Error ? error.message : "Erro desconhecido ao iniciar.",
+        error instanceof Error ? error.message : t.player.errUnknown,
       );
       setStatus("error");
     }
-  }, [build, status]);
+  }, [build, status, t]);
 
   return (
     <div
@@ -114,7 +119,7 @@ export function UnityPlayer({
         <div className="absolute inset-0 flex flex-col items-center justify-center gap-6 bg-ink px-6 text-center">
           {status === "idle" && (
             <>
-              <p className="eyebrow">Jogar no navegador</p>
+              <p className="eyebrow">{t.player.idleEyebrow}</p>
               <h3 className="display text-2xl text-parchment md:text-3xl">
                 {title}
               </h3>
@@ -124,18 +129,15 @@ export function UnityPlayer({
                 className="btn btn--solid"
                 style={{ ["--section-accent" as string]: accent }}
               >
-                ▶ Iniciar
+                {t.player.start}
               </button>
-              <p className="max-w-sm text-xs text-ash">
-                O build é baixado só depois deste clique. Recomendado em desktop,
-                com teclado e mouse.
-              </p>
+              <p className="max-w-sm text-xs text-ash">{t.player.startNote}</p>
             </>
           )}
 
           {status === "loading" && (
             <>
-              <p className="eyebrow">Carregando</p>
+              <p className="eyebrow">{t.player.loading}</p>
               <div className="h-px w-64 max-w-full bg-iron">
                 <div
                   className="h-full transition-[width] duration-300"
@@ -149,11 +151,11 @@ export function UnityPlayer({
           {status === "error" && (
             <>
               <p className="eyebrow" style={{ color: accent }}>
-                Falha ao iniciar
+                {t.player.errorEyebrow}
               </p>
               <p className="max-w-md text-sm text-bone">{message}</p>
               <button type="button" onClick={start} className="btn">
-                Tentar de novo
+                {t.player.retry}
               </button>
             </>
           )}
@@ -169,7 +171,7 @@ export function UnityPlayer({
           // time the game paints.
           className="absolute right-3 bottom-3 border border-steel bg-void/90 px-3 py-1.5 font-mono text-[11px] tracking-wider text-parchment transition-colors hover:border-parchment"
         >
-          ⛶ TELA CHEIA
+          {t.player.fullscreen}
         </button>
       )}
     </div>

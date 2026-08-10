@@ -8,13 +8,25 @@ import {
   projectsByCategory,
   type CategoryId,
 } from "@/lib/content";
+import { dict } from "@/lib/dictionary";
+import {
+  alternatesFor,
+  isLang,
+  localeHref,
+  tr,
+  type Lang,
+} from "@/lib/i18n";
 import { getRepo } from "@/lib/github";
 import { listAvailableBuilds } from "@/lib/builds";
 
 export const revalidate = 3600;
 
-type PageProps = { params: Promise<{ category: string }> };
+const SITE_URL =
+  process.env.NEXT_PUBLIC_SITE_URL ?? "https://tucanoi.vercel.app";
 
+type PageProps = { params: Promise<{ lang: string; category: string }> };
+
+/** The `lang` half comes from the layout above; this only fans out categories. */
 export function generateStaticParams() {
   return CATEGORIES.map((category) => ({ category: category.id }));
 }
@@ -26,21 +38,29 @@ function resolve(id: string) {
 export async function generateMetadata({
   params,
 }: PageProps): Promise<Metadata> {
-  const { category: id } = await params;
+  const { lang: rawLang, category: id } = await params;
+  const lang: Lang = isLang(rawLang) ? rawLang : "pt";
   const category = resolve(id);
-  if (!category) return { title: "Não encontrado" };
+  if (!category) return { title: dict(lang).common.notFound };
+
+  const description = tr(category.description, lang);
   return {
     title: category.label,
-    description: category.description,
+    description,
+    alternates: alternatesFor(lang, `/works/${category.id}`, SITE_URL),
     openGraph: {
-      title: `${category.label} — ${category.tagline}`,
-      description: category.description,
+      title: `${category.label} — ${tr(category.tagline, lang)}`,
+      description,
     },
   };
 }
 
 export default async function CategoryPage({ params }: PageProps) {
-  const { category: id } = await params;
+  const { lang: rawLang, category: id } = await params;
+  if (!isLang(rawLang)) notFound();
+  const lang: Lang = rawLang;
+  const t = dict(lang);
+
   const category = resolve(id);
   if (!category) notFound();
 
@@ -78,8 +98,11 @@ export default async function CategoryPage({ params }: PageProps) {
 
         <div className="relative mx-auto w-full max-w-[1600px] px-5 pt-32 pb-16 md:px-10 md:pt-40 md:pb-20">
           <nav className="anim-fade-in flex items-center gap-3 font-mono text-[11px] text-ash">
-            <Link href="/" className="transition-colors hover:text-parchment">
-              INÍCIO
+            <Link
+              href={localeHref(lang, "/")}
+              className="transition-colors hover:text-parchment"
+            >
+              {t.common.homeUpper}
             </Link>
             <span>/</span>
             <span className="text-bone">{category.label.toUpperCase()}</span>
@@ -116,13 +139,13 @@ export default async function CategoryPage({ params }: PageProps) {
               className="anim-fade-up max-w-xl text-base leading-relaxed text-bone md:text-lg"
               style={{ animationDelay: "0.35s" }}
             >
-              {category.description}
+              {tr(category.description, lang)}
             </p>
             <p
               className="anim-fade-in font-mono text-[11px] tracking-[0.2em] text-ash"
               style={{ animationDelay: "0.5s" }}
             >
-              {String(projects.length).padStart(2, "0")} PROJETOS
+              {String(projects.length).padStart(2, "0")} {t.common.projectsUpper}
             </p>
           </div>
         </div>
@@ -133,10 +156,9 @@ export default async function CategoryPage({ params }: PageProps) {
         <div className="mx-auto max-w-[1600px] px-5 py-16 md:px-10 md:py-24">
           {projects.length === 0 ? (
             <div className="border border-iron bg-ink p-8 md:p-12">
-              <p className="eyebrow">Em curadoria</p>
+              <p className="eyebrow">{t.category.curatingEyebrow}</p>
               <p className="mt-4 max-w-lg text-sm leading-relaxed text-bone">
-                Esta frente ainda não tem projeto publicado. O trabalho existe —
-                falta escolher o que entra aqui.
+                {t.category.curatingBody}
               </p>
             </div>
           ) : (
@@ -153,6 +175,7 @@ export default async function CategoryPage({ params }: PageProps) {
                 >
                   <ProjectCard
                     project={project}
+                    lang={lang}
                     meta={metas[index]}
                     category={category.id as CategoryId}
                     playable={!!project.webgl && builds.has(project.webgl)}
@@ -168,12 +191,12 @@ export default async function CategoryPage({ params }: PageProps) {
       {/* -------------------------------------------------------- NEXT RAIL */}
       <section className="border-t border-iron bg-ink">
         <div className="mx-auto max-w-[1600px] px-5 py-16 md:px-10 md:py-20">
-          <p className="eyebrow">Continuar</p>
+          <p className="eyebrow">{t.category.continueEyebrow}</p>
           <div className="mt-8 grid gap-px border border-iron bg-iron sm:grid-cols-3">
             {siblings.map((sibling) => (
               <Link
                 key={sibling.id}
-                href={`/works/${sibling.id}`}
+                href={localeHref(lang, `/works/${sibling.id}`)}
                 className="group relative overflow-hidden bg-ink p-8 transition-colors duration-500 hover:bg-carbon"
               >
                 <div
@@ -199,7 +222,7 @@ export default async function CategoryPage({ params }: PageProps) {
                   {sibling.label}
                 </h2>
                 <p className="relative mt-2 text-xs tracking-[0.14em] text-ash uppercase">
-                  {sibling.tagline}
+                  {tr(sibling.tagline, lang)}
                 </p>
               </Link>
             ))}

@@ -11,6 +11,9 @@
  * shared with every other project on the platform.
  */
 
+import { dict } from "./dictionary";
+import { LANG_META, type Lang } from "./i18n";
+
 const API = "https://api.github.com";
 
 /** Repo metadata moves rarely; READMEs and releases move even less. */
@@ -306,10 +309,10 @@ export function formatBytes(bytes: number): string {
   return `${value.toFixed(value >= 10 ? 0 : 1)} ${units[unit]}`;
 }
 
-export function formatDate(iso: string | null): string {
+export function formatDate(iso: string | null, lang: Lang): string {
   if (!iso) return "—";
   try {
-    return new Intl.DateTimeFormat("pt-BR", {
+    return new Intl.DateTimeFormat(LANG_META[lang].intlLocale, {
       day: "2-digit",
       month: "short",
       year: "numeric",
@@ -320,12 +323,23 @@ export function formatDate(iso: string | null): string {
   }
 }
 
-export const ASSET_LABEL: Record<AssetKind, string> = {
-  windows: "Windows",
-  mac: "macOS",
-  linux: "Linux",
-  android: "Android",
-  archive: "Arquivo",
-  source: "Código-fonte",
-  other: "Download",
-};
+/** Platform names are the same everywhere; only the three generic ones aren't. */
+export function assetLabel(kind: AssetKind, lang: Lang): string {
+  const t = dict(lang).asset;
+  switch (kind) {
+    case "archive":
+      return t.archive;
+    case "source":
+      return t.source;
+    case "other":
+      return t.other;
+    case "windows":
+      return "Windows";
+    case "mac":
+      return "macOS";
+    case "linux":
+      return "Linux";
+    case "android":
+      return "Android";
+  }
+}

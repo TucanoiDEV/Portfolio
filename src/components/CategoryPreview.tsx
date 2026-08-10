@@ -1,9 +1,12 @@
 import { ProjectCard } from "@/components/ProjectCard";
 import type { Category, CategoryId, Project } from "@/lib/content";
+import { dict } from "@/lib/dictionary";
+import { tr, type Lang } from "@/lib/i18n";
 import type { RepoMeta } from "@/lib/github";
 
 type CategoryPreviewProps = {
   category: Category;
+  lang: Lang;
   projects: Project[];
   /** Aligned with `projects`, index by index. */
   metas: (RepoMeta | null)[];
@@ -28,10 +31,13 @@ type CategoryPreviewProps = {
  */
 export function CategoryPreview({
   category,
+  lang,
   projects,
   metas,
   playable,
 }: CategoryPreviewProps) {
+  const t = dict(lang);
+
   return (
     <div className="mx-auto w-full max-w-[1500px]">
       <header>
@@ -66,13 +72,13 @@ export function CategoryPreview({
             className="hero-open-item hero-open-item--text max-w-2xl text-sm leading-relaxed text-bone/85 md:text-base"
             style={{ ["--i" as string]: 2 }}
           >
-            {category.description}
+            {tr(category.description, lang)}
           </p>
           <p
             className="hero-open-item hero-open-item--count font-mono text-[11px] tracking-[0.2em] whitespace-nowrap text-ash"
             style={{ ["--i" as string]: 2.6 }}
           >
-            {String(projects.length).padStart(2, "0")} PROJETOS
+            {String(projects.length).padStart(2, "0")} {t.common.projectsUpper}
           </p>
         </div>
       </header>
@@ -82,10 +88,9 @@ export function CategoryPreview({
           className="hero-open-item hero-open-item--text mt-8 border border-iron bg-ink/80 p-8"
           style={{ ["--i" as string]: 3 }}
         >
-          <p className="eyebrow">Em curadoria</p>
+          <p className="eyebrow">{t.category.curatingEyebrow}</p>
           <p className="mt-4 max-w-lg text-sm leading-relaxed text-bone">
-            Esta frente ainda não tem projeto publicado. O trabalho existe —
-            falta escolher o que entra aqui.
+            {t.category.curatingBody}
           </p>
         </div>
       ) : (
@@ -98,6 +103,7 @@ export function CategoryPreview({
             >
               <ProjectCard
                 project={project}
+                lang={lang}
                 meta={metas[index]}
                 category={category.id as CategoryId}
                 playable={playable[index]}

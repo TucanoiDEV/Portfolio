@@ -3,11 +3,16 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
+import { LangSwitcher } from "@/components/LangSwitcher";
 import { CATEGORIES, GITHUB_USER, PROFILE } from "@/lib/content";
+import { dict } from "@/lib/dictionary";
+import { localeHref, tr, type Lang } from "@/lib/i18n";
 
-export function SiteHeader() {
+export function SiteHeader({ lang }: { lang: Lang }) {
   const pathname = usePathname();
   const [scrolled, setScrolled] = useState(false);
+  const t = dict(lang);
+  const home = localeHref(lang, "/");
 
   // The overlay is bound to the route it was opened on. The header never
   // unmounts between navigations, so deriving "open" this way closes the menu
@@ -29,7 +34,7 @@ export function SiteHeader() {
     };
   }, [menuOpen]);
 
-  const isHome = pathname === "/";
+  const isHome = pathname === home;
 
   return (
     <>
@@ -46,9 +51,9 @@ export function SiteHeader() {
       >
         <div className="mx-auto flex h-full max-w-[1600px] items-center justify-between px-5 md:px-10">
           <Link
-            href="/"
+            href={home}
             className="group flex items-center gap-3"
-            aria-label="Início"
+            aria-label={t.common.home}
             onClick={(event) => {
               // A modified click is a request for a new tab; let it be a link.
               if (
@@ -61,7 +66,7 @@ export function SiteHeader() {
               ) {
                 return;
               }
-              // Already at "/": there is no route change to make, so a plain
+              // Already at home: there is no route change to make, so a plain
               // click reads as dead — an open hero blade or the mobile menu
               // just stays put. Take it as "back to the top of the site" and
               // undo both. `hero:close` is answered by <HeroPanels>.
@@ -73,13 +78,13 @@ export function SiteHeader() {
           >
             <span className="block h-6 w-[3px] bg-parchment transition-all duration-500 group-hover:h-8" />
             <span className="display text-[15px] leading-none font-bold tracking-[0.16em] md:text-[19px]">
-              {PROFILE.name}
+              {tr(PROFILE.displayName, lang)}
             </span>
           </Link>
 
           <nav className="hidden items-center gap-8 lg:flex">
             {CATEGORIES.map((category) => {
-              const href = `/works/${category.id}`;
+              const href = localeHref(lang, `/works/${category.id}`);
               const active = pathname === href;
               return (
                 <Link
@@ -109,18 +114,18 @@ export function SiteHeader() {
             })}
 
             <Link
-              href="/sobre"
+              href={localeHref(lang, "/sobre")}
               className="group relative py-2"
               style={{ ["--section-accent" as string]: "#e9e9e4" }}
             >
               <span
                 className={`display text-[13px] tracking-[0.24em] transition-colors duration-300 ${
-                  pathname === "/sobre"
+                  pathname === localeHref(lang, "/sobre")
                     ? "text-parchment"
                     : "text-bone/70 group-hover:text-parchment"
                 }`}
               >
-                Sobre
+                {t.common.about}
               </span>
               <span className="absolute -bottom-0.5 left-0 h-px w-full origin-left scale-x-0 bg-parchment transition-transform duration-400 group-hover:scale-x-100" />
             </Link>
@@ -136,31 +141,41 @@ export function SiteHeader() {
                 GitHub
               </span>
             </a>
+
+            <LangSwitcher lang={lang} label={t.common.language} />
           </nav>
 
-          <button
-            type="button"
-            onClick={() => setOpenedAt(menuOpen ? null : pathname)}
-            className="relative z-50 flex h-10 w-10 flex-col items-center justify-center gap-[6px] lg:hidden"
-            aria-label={menuOpen ? "Fechar menu" : "Abrir menu"}
-            aria-expanded={menuOpen}
-          >
-            <span
-              className={`block h-px w-6 bg-parchment transition-all duration-400 ${
-                menuOpen ? "translate-y-[7px] rotate-45" : ""
-              }`}
-            />
-            <span
-              className={`block h-px w-6 bg-parchment transition-all duration-300 ${
-                menuOpen ? "opacity-0" : ""
-              }`}
-            />
-            <span
-              className={`block h-px w-6 bg-parchment transition-all duration-400 ${
-                menuOpen ? "-translate-y-[7px] -rotate-45" : ""
-              }`}
-            />
-          </button>
+          {/* On phones the switcher sits beside the burger rather than inside
+              the overlay: changing language is a one-tap decision, and burying
+              it behind a menu makes a visitor who cannot read the page open a
+              menu they cannot read either. */}
+          <div className="flex items-center gap-4 lg:hidden">
+            <LangSwitcher lang={lang} label={t.common.language} />
+
+            <button
+              type="button"
+              onClick={() => setOpenedAt(menuOpen ? null : pathname)}
+              className="relative z-50 flex h-10 w-10 flex-col items-center justify-center gap-[6px]"
+              aria-label={menuOpen ? t.common.closeMenu : t.common.openMenu}
+              aria-expanded={menuOpen}
+            >
+              <span
+                className={`block h-px w-6 bg-parchment transition-all duration-400 ${
+                  menuOpen ? "translate-y-[7px] rotate-45" : ""
+                }`}
+              />
+              <span
+                className={`block h-px w-6 bg-parchment transition-all duration-300 ${
+                  menuOpen ? "opacity-0" : ""
+                }`}
+              />
+              <span
+                className={`block h-px w-6 bg-parchment transition-all duration-400 ${
+                  menuOpen ? "-translate-y-[7px] -rotate-45" : ""
+                }`}
+              />
+            </button>
+          </div>
         </div>
       </header>
 
@@ -175,7 +190,7 @@ export function SiteHeader() {
           {CATEGORIES.map((category, index) => (
             <Link
               key={category.id}
-              href={`/works/${category.id}`}
+              href={localeHref(lang, `/works/${category.id}`)}
               className="group flex items-baseline gap-4 border-b border-iron py-5"
               style={{
                 transitionDelay: `${index * 60}ms`,
@@ -199,7 +214,7 @@ export function SiteHeader() {
             </Link>
           ))}
           <Link
-            href="/sobre"
+            href={localeHref(lang, "/sobre")}
             className="flex items-baseline gap-4 border-b border-iron py-5"
             style={{
               transitionDelay: "240ms",
@@ -212,7 +227,7 @@ export function SiteHeader() {
               05
             </span>
             <span className="display text-4xl tracking-[0.04em] text-parchment">
-              Sobre
+              {t.common.about}
             </span>
           </Link>
           <a

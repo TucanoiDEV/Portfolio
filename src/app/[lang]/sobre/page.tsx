@@ -1,37 +1,66 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { notFound } from "next/navigation";
 import { Reveal } from "@/components/Reveal";
 import { GithubMark } from "@/components/SiteHeader";
 import { CATEGORIES, GITHUB_USER, PROFILE, PROJECTS } from "@/lib/content";
+import { dict, fill, type Dict } from "@/lib/dictionary";
+import {
+  alternatesFor,
+  isLang,
+  localeHref,
+  tr,
+  type Lang,
+} from "@/lib/i18n";
 import { getUser } from "@/lib/github";
 
 export const revalidate = 3600;
 
-export const metadata: Metadata = {
-  title: "Sobre",
-  description: PROFILE.bio,
-};
+const SITE_URL =
+  process.env.NEXT_PUBLIC_SITE_URL ?? "https://tucanoi.vercel.app";
 
-const SKILLS: { group: string; items: string[] }[] = [
-  {
-    group: "Game Dev",
-    items: ["Unity", "GameMaker", "Game Design", "Shaders", "Level Design"],
-  },
-  {
-    group: "Linguagens",
-    items: ["C#", "C++", "TypeScript", "Python", "GML"],
-  },
-  {
-    group: "Web & Dados",
-    items: ["React", "Next.js", "FastAPI", "Supabase", "PostgreSQL"],
-  },
-  {
-    group: "Ferramentas",
-    items: ["Git", "Docker", "Blender", "Unreal Modding", "Vercel"],
-  },
-];
+type PageProps = { params: Promise<{ lang: string }> };
 
-export default async function AboutPage() {
+export async function generateMetadata({
+  params,
+}: PageProps): Promise<Metadata> {
+  const { lang: raw } = await params;
+  const lang: Lang = isLang(raw) ? raw : "pt";
+  return {
+    title: dict(lang).about.eyebrow,
+    description: tr(PROFILE.bio, lang),
+    alternates: alternatesFor(lang, "/sobre", SITE_URL),
+  };
+}
+
+/** The tools rail. Group names are translated; the tools keep their own. */
+function skills(t: Dict): { group: string; items: string[] }[] {
+  return [
+    {
+      group: t.about.skillGameDev,
+      items: ["Unity", "GameMaker", "Game Design", "Shaders", "Level Design"],
+    },
+    {
+      group: t.about.skillLanguages,
+      items: ["C#", "C++", "TypeScript", "Python", "GML"],
+    },
+    {
+      group: t.about.skillWeb,
+      items: ["React", "Next.js", "FastAPI", "Supabase", "PostgreSQL"],
+    },
+    {
+      group: t.about.skillTools,
+      items: ["Git", "Docker", "Blender", "Unreal Modding", "Vercel"],
+    },
+  ];
+}
+
+export default async function AboutPage({ params }: PageProps) {
+  const { lang: raw } = await params;
+  if (!isLang(raw)) notFound();
+  const lang: Lang = raw;
+  const t = dict(lang);
+
   const user = await getUser(GITHUB_USER);
 
   return (
@@ -48,15 +77,15 @@ export default async function AboutPage() {
         <div className="absolute inset-0 bg-gradient-to-t from-void via-void/75 to-void/50" />
 
         <div className="relative mx-auto w-full max-w-[1600px] px-5 pt-32 pb-14 md:px-10 md:pt-40 md:pb-20">
-          <p className="eyebrow anim-track-in">Sobre</p>
+          <p className="eyebrow anim-track-in">{t.about.eyebrow}</p>
           <h1 className="display anim-fade-up mt-5 text-[clamp(2.6rem,8vw,6.5rem)] leading-[0.88] text-parchment">
-            {PROFILE.name}
+            {tr(PROFILE.displayName, lang)}
           </h1>
           <p
             className="anim-fade-up mt-6 max-w-2xl text-lg leading-relaxed text-bone"
             style={{ animationDelay: "0.15s" }}
           >
-            {PROFILE.bio}
+            {tr(PROFILE.bio, lang)}
           </p>
         </div>
       </section>
@@ -71,7 +100,9 @@ export default async function AboutPage() {
                     <div className="flex items-center gap-4">
                       <img
                         src={user.avatarUrl}
-                        alt={`Avatar de ${PROFILE.name}`}
+                        alt={fill(t.about.avatarAlt, {
+                          name: tr(PROFILE.displayName, lang),
+                        })}
                         width={72}
                         height={72}
                         className="border border-steel grayscale transition-all duration-500 hover:grayscale-0"
@@ -81,7 +112,10 @@ export default async function AboutPage() {
                           @{user.login}
                         </p>
                         <p className="font-mono text-[11px] text-ash">
-                          {user.followers} seguidores · {user.publicRepos} repos
+                          {fill(t.about.githubLine, {
+                            followers: user.followers,
+                            repos: user.publicRepos,
+                          })}
                         </p>
                       </div>
                     </div>
@@ -93,21 +127,33 @@ export default async function AboutPage() {
                       style={{ ["--section-accent" as string]: "#e9e9e4" }}
                     >
                       <GithubMark className="h-4 w-4" />
-                      Seguir no GitHub
+                      {t.about.follow}
                     </a>
                   </div>
                 )}
 
                 <dl className="mt-8 divide-y divide-iron border-t border-b border-iron">
-                  <Row label="Função" value={PROFILE.role} />
-                  <Row label="Local" value={PROFILE.location} />
-                  <Row label="Idiomas" value={PROFILE.languages.join(" · ")} />
-                  <Row label="Projetos" value={String(PROJECTS.length)} />
+                  <Row
+                    label={t.about.rowRole}
+                    value={tr(PROFILE.role, lang)}
+                  />
+                  <Row
+                    label={t.about.rowLocation}
+                    value={tr(PROFILE.location, lang)}
+                  />
+                  <Row
+                    label={t.about.rowLanguages}
+                    value={PROFILE.languages.join(" · ")}
+                  />
+                  <Row
+                    label={t.about.rowProjects}
+                    value={String(PROJECTS.length)}
+                  />
                 </dl>
               </Reveal>
 
               <Reveal delay={120}>
-                <h2 className="eyebrow mt-12">Estúdios</h2>
+                <h2 className="eyebrow mt-12">{t.about.studiosEyebrow}</h2>
                 <ul className="mt-5 space-y-3">
                   {PROFILE.orgs.map((org) => (
                     <li key={org.handle}>
@@ -120,7 +166,9 @@ export default async function AboutPage() {
                         <p className="display text-lg text-parchment">
                           {org.name}
                         </p>
-                        <p className="mt-1 text-xs text-ash">{org.note}</p>
+                        <p className="mt-1 text-xs text-ash">
+                          {tr(org.note, lang)}
+                        </p>
                         <p className="mt-2 font-mono text-[11px] text-ash transition-colors group-hover:text-bone">
                           github.com/{org.handle} ↗
                         </p>
@@ -134,41 +182,28 @@ export default async function AboutPage() {
             <div>
               <Reveal>
                 <h2 className="display text-3xl text-parchment md:text-4xl">
-                  O que eu faço
+                  {t.about.whatIDoTitle}
                 </h2>
                 <div className="mt-8 space-y-5 text-base leading-relaxed text-bone">
+                  <p>{t.about.p1}</p>
                   <p>
-                    Comecei no GameMaker, migrei para Unity e hoje divido o tempo
-                    entre desenvolvimento de jogos e software que precisa rodar
-                    em produção. São duas disciplinas com a mesma exigência:
-                    entender o sistema por inteiro antes de escrever a primeira
-                    linha.
-                  </p>
-                  <p>
-                    Do lado dos jogos, meu interesse é narrativa e ambientação —
-                    a razão de{" "}
+                    {t.about.p2Before}
                     <Link
-                      href="/projeto/neverland"
+                      href={localeHref(lang, "/projeto/neverland")}
                       className="text-parchment underline underline-offset-4"
                     >
                       Neverland
-                    </Link>{" "}
-                    existir. Do lado do software, o que me atrai é o problema
-                    real: um estoque que precisa fechar, um funil comercial que
-                    precisa rodar sozinho.
+                    </Link>
+                    {t.about.p2After}
                   </p>
-                  <p>
-                    C++ entra como disciplina. Escrever um RPG de terminal sem
-                    coletor de lixo e sem engine é a forma mais honesta que achei
-                    de aprender o que a Unity abstrai para mim todos os dias.
-                  </p>
+                  <p>{t.about.p3}</p>
                 </div>
               </Reveal>
 
               <Reveal delay={100}>
-                <h2 className="eyebrow mt-16">Ferramentas</h2>
+                <h2 className="eyebrow mt-16">{t.about.toolsEyebrow}</h2>
                 <div className="mt-6 grid gap-px border border-iron bg-iron sm:grid-cols-2">
-                  {SKILLS.map((skill) => (
+                  {skills(t).map((skill) => (
                     <div key={skill.group} className="bg-void p-6">
                       <h3 className="display text-sm tracking-[0.18em] text-parchment">
                         {skill.group}
@@ -189,12 +224,12 @@ export default async function AboutPage() {
               </Reveal>
 
               <Reveal delay={140}>
-                <h2 className="eyebrow mt-16">Explorar</h2>
+                <h2 className="eyebrow mt-16">{t.about.exploreEyebrow}</h2>
                 <div className="mt-6 grid gap-3 sm:grid-cols-2">
                   {CATEGORIES.map((category) => (
                     <Link
                       key={category.id}
-                      href={`/works/${category.id}`}
+                      href={localeHref(lang, `/works/${category.id}`)}
                       className="group flex items-center justify-between border border-iron p-5 transition-colors duration-300 hover:border-steel"
                       style={{
                         ["--section-accent" as string]: category.accent,

@@ -10,8 +10,11 @@ import {
   type ReactNode,
 } from "react";
 import { CATEGORIES, categoryCount, type CategoryId } from "@/lib/content";
+import { dict } from "@/lib/dictionary";
+import { localeHref, tr, type Lang } from "@/lib/i18n";
 
 type HeroPanelsProps = {
+  lang: Lang;
   /**
    * Body each blade unfolds into, keyed by category. Rendered on the server
    * (see <CategoryPreview>) so the cards keep their live GitHub data.
@@ -33,7 +36,8 @@ type HeroPanelsProps = {
  * CSS. Every trigger remains a real link to `/works/<id>`, so ctrl/cmd-click,
  * crawlers and a JS-less visitor all still get the standalone page.
  */
-export function HeroPanels({ panels }: HeroPanelsProps) {
+export function HeroPanels({ lang, panels }: HeroPanelsProps) {
+  const t = dict(lang);
   const [open, setOpen] = useState<CategoryId | null>(null);
   const panelRefs = useRef<Partial<Record<CategoryId, HTMLDivElement | null>>>(
     {},
@@ -130,12 +134,12 @@ export function HeroPanels({ panels }: HeroPanelsProps) {
             <span className="hero-panel__edge" aria-hidden="true" />
 
             <Link
-              href={`/works/${category.id}`}
+              href={localeHref(lang, `/works/${category.id}`)}
               ref={(node) => {
                 triggerRefs.current[category.id] = node;
               }}
               className="hero-panel__trigger"
-              aria-label={`${category.label} — ${category.tagline}`}
+              aria-label={`${category.label} — ${tr(category.tagline, lang)}`}
               aria-expanded={content ? isOpen : undefined}
               tabIndex={isOpen ? -1 : undefined}
               onClick={(event: MouseEvent<HTMLAnchorElement>) => {
@@ -184,26 +188,26 @@ export function HeroPanels({ panels }: HeroPanelsProps) {
                   </h2>
 
                   <p className="mt-2 text-[12px] tracking-[0.14em] text-bone/70 uppercase">
-                    {category.tagline}
+                    {tr(category.tagline, lang)}
                   </p>
 
                   {/* Extra copy only fits once the blade has opened. */}
                   <div className="max-h-0 overflow-hidden opacity-0 transition-all duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:max-h-40 group-hover:opacity-100 group-focus-within:max-h-40 group-focus-within:opacity-100">
                     <p className="mt-4 max-w-xs text-sm leading-relaxed text-bone/80">
-                      {category.description}
+                      {tr(category.description, lang)}
                     </p>
                   </div>
 
                   <div className="mt-5 flex items-center gap-3">
                     <span className="font-mono text-[11px] text-ash">
                       {String(categoryCount(category.id)).padStart(2, "0")}{" "}
-                      projetos
+                      {t.common.projectsLower}
                     </span>
                     <span
                       className="flex items-center gap-2 text-[11px] tracking-[0.24em] text-parchment opacity-0 transition-all duration-500 group-hover:translate-x-1 group-hover:opacity-100 group-focus-within:opacity-100"
                       style={{ color: category.accent }}
                     >
-                      ABRIR
+                      {t.hero.open}
                       <svg
                         viewBox="0 0 24 12"
                         className="h-2 w-6"
@@ -238,15 +242,15 @@ export function HeroPanels({ panels }: HeroPanelsProps) {
                     >
                       <path d="M0 6h22M17 1l5 5-5 5" />
                     </svg>
-                    Fechar
+                    {t.hero.close}
                   </button>
 
                   <Link
-                    href={`/works/${category.id}`}
+                    href={localeHref(lang, `/works/${category.id}`)}
                     className="hero-panel__close display"
                     style={{ color: category.accent }}
                   >
-                    Página completa ↗
+                    {t.hero.fullPage}
                   </Link>
                 </div>
 

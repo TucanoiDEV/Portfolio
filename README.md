@@ -7,8 +7,43 @@ Os dados dos projetos vêm ao vivo da API do GitHub (linguagens, estrelas, últi
 push, README, releases). Jogos exportados em Unity WebGL rodam direto no site, e
 executáveis publicados como release do GitHub viram botões de download.
 
+O site é trilíngue: **português**, **inglês** e **japonês**, com o idioma na URL.
+
 **Stack:** Next.js 16 (App Router) · TypeScript · Tailwind CSS v4 · zero
 dependências de animação — as lâminas, o grão de filme e as transições são CSS.
+Nenhuma biblioteca de i18n: são ~200 linhas em `src/lib/`.
+
+---
+
+## Idiomas
+
+| Idioma    | URL                     |
+| --------- | ----------------------- |
+| Português | `/works/games` (padrão) |
+| English   | `/en/works/games`       |
+| 日本語     | `/ja/works/games`       |
+
+O português fica sem prefixo: `src/proxy.ts` reescreve `/qualquer-coisa` para
+`/pt/qualquer-coisa` internamente, então a barra de endereços nunca ganha `/pt`
+e cada página continua sendo uma rota estática por idioma. Quem digitar `/pt/...`
+é redirecionado para a URL sem prefixo, para não existirem dois endereços com a
+mesma página.
+
+Nada olha o `Accept-Language` do navegador: o visitante sempre chega no idioma
+que o link nomeou e troca de propósito, pelo seletor **PT · EN · 日本語** do
+cabeçalho — que é um link de verdade para a mesma página no outro idioma,
+preservando onde a pessoa estava.
+
+Para mexer no texto:
+
+- **Interface** (menus, botões, títulos de seção) →
+  [`src/lib/dictionary.ts`](src/lib/dictionary.ts). O português é a forma: se uma
+  chave existir lá e faltar em `en` ou `ja`, o build quebra.
+- **Conteúdo** (bio, seções, projetos) → [`src/lib/content.ts`](src/lib/content.ts),
+  onde cada campo é um `{ pt, en, ja }`.
+
+O README de cada projeto vem do GitHub no idioma em que foi escrito — é um
+arquivo só por repositório, então ele não acompanha a tradução da página.
 
 ---
 
@@ -57,8 +92,12 @@ Basta acrescentar uma entrada em `PROJECTS`:
   categories: ["games", "csharp"], // pode aparecer em mais de uma lâmina
   year: "2026",
   engine: "Unity",
-  role: "Solo",
-  summary: "Uma frase que venda o projeto.",
+  role: { pt: "Solo", en: "Solo", ja: "個人開発" },
+  summary: {
+    pt: "Uma frase que venda o projeto.",
+    en: "One line that sells the project.",
+    ja: "プロジェクトを一文で。",
+  },
   tags: ["Unity", "C#"],
   status: "wip",                 // released | wip | archived | study
   featured: true,                // aparece nos destaques da home
@@ -66,6 +105,9 @@ Basta acrescentar uma entrada em `PROJECTS`:
   webgl: "meu-jogo",             // opcional, pasta em public/builds/
 }
 ```
+
+Todo texto que o visitante lê é um objeto `{ pt, en, ja }` — esquecer um idioma
+é erro de compilação, não um parágrafo que volta ao português sem avisar.
 
 Não é preciso mexer em mais nada: as páginas de categoria, o sitemap, os
 "relacionados" e os contadores da home se atualizam sozinhos.
@@ -123,20 +165,28 @@ busca dados novos do GitHub em segundo plano.
 
 ```
 src/
+  proxy.ts                   põe toda requisição no segmento [lang]
   app/
-    page.tsx                 home — as quatro lâminas diagonais
-    works/[category]/        listagem por seção
-    projeto/[slug]/          página do projeto: README, downloads, WebGL
-    sobre/                   sobre mim
+    [lang]/
+      layout.tsx             <html lang>, metadados e hreflang por idioma
+      page.tsx               home — as quatro lâminas diagonais
+      works/[category]/      listagem por seção
+      projeto/[slug]/        página do projeto: README, downloads, WebGL
+      sobre/                 sobre mim
+      not-found.tsx          404 no idioma que o visitante estava lendo
+      [...rest]/             qualquer URL desconhecida cai no 404 acima
     globals.css              design system: tokens, lâminas, animações
   components/
     HeroPanels.tsx           as lâminas diagonais
+    LangSwitcher.tsx         PT · EN · 日本語 no cabeçalho
     ProjectCard.tsx          card de projeto
     UnityPlayer.tsx          player WebGL da Unity
     Reveal.tsx               animação de entrada no scroll
     SiteHeader.tsx / SiteFooter.tsx
   lib/
     content.ts               ← fonte da verdade: perfil, seções, projetos
+    i18n.ts                  idiomas, prefixos de URL e helpers de tradução
+    dictionary.ts            todo texto de interface, nos três idiomas
     github.ts                cliente da API do GitHub (tolerante a falhas)
     builds.ts                descoberta dos builds WebGL
 public/

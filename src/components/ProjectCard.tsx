@@ -2,9 +2,12 @@ import Link from "next/link";
 import {
   CATEGORY_MAP,
   STATUS_LABEL,
+  tagLabel,
   type CategoryId,
   type Project,
 } from "@/lib/content";
+import { dict } from "@/lib/dictionary";
+import { localeHref, tr, type Lang } from "@/lib/i18n";
 import { type RepoMeta } from "@/lib/github";
 
 /**
@@ -51,6 +54,7 @@ export function coverVariant(slug: string) {
 
 type ProjectCardProps = {
   project: Project;
+  lang: Lang;
   meta?: RepoMeta | null;
   category?: CategoryId;
   playable?: boolean;
@@ -64,6 +68,7 @@ type ProjectCardProps = {
 
 export function ProjectCard({
   project,
+  lang,
   meta,
   category,
   playable = false,
@@ -72,10 +77,11 @@ export function ProjectCard({
   const accentCategory = category ?? project.categories[0];
   const accent = CATEGORY_MAP[accentCategory].accent;
   const cover = coverFor(project, accentCategory);
+  const t = dict(lang);
 
   return (
     <Link
-      href={`/projeto/${project.slug}`}
+      href={localeHref(lang, `/projeto/${project.slug}`)}
       className="card group flex h-full flex-col overflow-hidden"
       style={{ ["--section-accent" as string]: accent }}
     >
@@ -122,16 +128,16 @@ export function ProjectCard({
               background: "rgba(5,5,6,.78)",
             }}
           >
-            {STATUS_LABEL[project.status]}
+            {tr(STATUS_LABEL[project.status], lang)}
           </span>
           {playable && (
             <span className="border border-parchment/50 bg-void/80 px-2 py-1 font-mono text-[10px] tracking-wider text-parchment">
-              ▶ JOGÁVEL
+              {t.card.playable}
             </span>
           )}
           {project.private && (
             <span className="border border-steel bg-void/80 px-2 py-1 font-mono text-[10px] tracking-wider text-ash">
-              PRIVADO
+              {t.card.private}
             </span>
           )}
         </div>
@@ -139,7 +145,7 @@ export function ProjectCard({
         <span
           className="absolute right-3 bottom-3 display text-[11px] tracking-[0.24em] text-parchment opacity-0 transition-all duration-500 group-hover:opacity-100"
         >
-          VER PROJETO →
+          {t.card.view}
         </span>
       </div>
 
@@ -161,7 +167,7 @@ export function ProjectCard({
         </p>
 
         <p className="mt-3 line-clamp-3 text-sm leading-relaxed text-bone/85">
-          {project.summary}
+          {tr(project.summary, lang)}
         </p>
 
         <div className="mt-auto pt-5">
@@ -171,7 +177,7 @@ export function ProjectCard({
                 key={tag}
                 className="border border-iron px-2 py-0.5 font-mono text-[10px] text-ash transition-colors duration-300 group-hover:border-steel"
               >
-                {tag}
+                {tagLabel(tag, lang)}
               </span>
             ))}
           </div>

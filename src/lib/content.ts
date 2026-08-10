@@ -6,41 +6,83 @@
  * API cannot know: which rail a project belongs to, how it is pitched, and
  * which build the visitor can actually play.
  *
+ * Anything a reader reads is a `Localized` value — the same field written once
+ * per language ({ pt, en, ja }) and picked with `tr(value, lang)`. Keeping the
+ * three versions side by side is deliberate: a project's pitch is edited as one
+ * thought, and a missing translation is a type error rather than a paragraph
+ * that silently falls back to Portuguese.
+ *
  * To add a project: append an entry to PROJECTS. Nothing else needs to change.
  */
+
+import type { Lang, Localized } from "./i18n";
 
 export const GITHUB_USER = "TucanoiDEV";
 
 export const PROFILE = {
+  /**
+   * The canonical, latin spelling. This is the identity — it signs the work,
+   * so it is what goes into author and creator metadata in every language.
+   */
   name: "Rodrigo Henrique",
+  /**
+   * The spelling the page shows. Japanese reads the name in katakana; the
+   * middle dot is the standard separator between given and family name.
+   */
+  displayName: {
+    pt: "Rodrigo Henrique",
+    en: "Rodrigo Henrique",
+    ja: "ホドリゴ・エンリケ",
+  } satisfies Localized,
   handle: GITHUB_USER,
-  role: "Game & Software Developer",
-  location: "Teresina, Piauí — Brasil",
+  role: {
+    pt: "Game & Software Developer",
+    en: "Game & Software Developer",
+    ja: "ゲーム＆ソフトウェア開発者",
+  } satisfies Localized,
+  location: {
+    pt: "Teresina, Piauí — Brasil",
+    en: "Teresina, Piauí — Brazil",
+    ja: "ブラジル ピアウイ州 テレジーナ",
+  } satisfies Localized,
   languages: ["Português", "English", "日本語"],
-  bio: "Desenvolvedor de jogos e software. Construo mundos em Unity e ferramentas que resolvem problemas reais — do jogo de terror que assombra uma ilha que nunca envelhece ao sistema de estoque que precisa fechar a conta no fim do dia.",
+  bio: {
+    pt: "Desenvolvedor de jogos e software. Construo mundos em Unity e ferramentas que resolvem problemas reais — do jogo de terror que assombra uma ilha que nunca envelhece ao sistema de estoque que precisa fechar a conta no fim do dia.",
+    en: "Game and software developer. I build worlds in Unity and tools that solve real problems — from the horror game haunting an island that never grows old to the inventory system that has to balance at the end of the day.",
+    ja: "ゲームとソフトウェアの開発者です。Unity で世界をつくり、現実の問題を解く道具をつくっています。歳をとらない島に取り憑くホラーゲームから、一日の終わりに帳尻を合わせなければならない在庫管理システムまで。",
+  } satisfies Localized,
   orgs: [
     {
       name: "By The Sword",
       handle: "By-The-Sword",
-      note: "Estúdio de jogos — fundador",
+      note: {
+        pt: "Estúdio de jogos — fundador",
+        en: "Game studio — founder",
+        ja: "ゲームスタジオ — 創業者",
+      } satisfies Localized,
     },
     {
       name: "Prospecta AI",
       handle: "Prospecta-AI",
-      note: "Automação comercial com IA — fundador",
+      note: {
+        pt: "Automação comercial com IA — fundador",
+        en: "AI sales automation — founder",
+        ja: "AI による営業自動化 — 創業者",
+      } satisfies Localized,
     },
   ],
-} as const;
+};
 
 export type CategoryId = "games" | "softwares" | "csharp" | "cpp";
 
 export type Category = {
   id: CategoryId;
   index: string;
+  /** A proper noun in every language — "Games", "C#" — so it is not localized. */
   label: string;
   labelJp: string;
-  tagline: string;
-  description: string;
+  tagline: Localized;
+  description: Localized;
   accent: string;
   art: string;
 };
@@ -52,9 +94,16 @@ export const CATEGORIES: Category[] = [
     index: "01",
     label: "Games",
     labelJp: "ゲーム",
-    tagline: "Mundos jogáveis",
-    description:
-      "Projetos completos de jogo, do protótipo à produção — todos construídos em Unity, sozinho ou pelo estúdio By The Sword.",
+    tagline: {
+      pt: "Mundos jogáveis",
+      en: "Playable worlds",
+      ja: "遊べる世界",
+    },
+    description: {
+      pt: "Projetos completos de jogo, do protótipo à produção — todos construídos em Unity, sozinho ou pelo estúdio By The Sword.",
+      en: "Complete game projects, from prototype to production — all built in Unity, solo or at the By The Sword studio.",
+      ja: "プロトタイプから製品版までの完成したゲームプロジェクト。すべて Unity 製で、個人または By The Sword スタジオでの制作です。",
+    },
     accent: "#d4462f",
     art: "/art/games.svg",
   },
@@ -63,9 +112,16 @@ export const CATEGORIES: Category[] = [
     index: "02",
     label: "Softwares",
     labelJp: "ソフトウェア",
-    tagline: "Ferramentas em produção",
-    description:
-      "Sistemas web, back-ends e automação com IA. Software que roda para alguém além de mim.",
+    tagline: {
+      pt: "Ferramentas em produção",
+      en: "Tools in production",
+      ja: "稼働中のツール",
+    },
+    description: {
+      pt: "Sistemas web, back-ends e automação com IA. Software que roda para alguém além de mim.",
+      en: "Web systems, back-ends and AI automation. Software that runs for someone other than me.",
+      ja: "Web システム、バックエンド、AI による自動化。自分以外の誰かのために動いているソフトウェアです。",
+    },
     accent: "#2fb0c9",
     art: "/art/softwares.svg",
   },
@@ -74,9 +130,16 @@ export const CATEGORIES: Category[] = [
     index: "03",
     label: "C#",
     labelJp: "シーシャープ",
-    tagline: "Unity & .NET",
-    description:
-      "A linguagem por trás de quase todo o meu trabalho em Unity — gameplay, sistemas, editor tooling.",
+    tagline: {
+      pt: ".NET & Ferramentas",
+      en: ".NET & Tools",
+      ja: ".NET ＆ ツール",
+    },
+    description: {
+      pt: "A linguagem por trás de quase todo o meu trabalho em Unity — gameplay, sistemas, editor tooling.",
+      en: "The language behind almost all of my Unity work — gameplay, systems, editor tooling.",
+      ja: "Unity での仕事のほぼすべてを支える言語 — ゲームプレイ、システム、エディタ拡張。",
+    },
     accent: "#9a5cc6",
     art: "/art/csharp.svg",
   },
@@ -85,9 +148,16 @@ export const CATEGORIES: Category[] = [
     index: "04",
     label: "C++",
     labelJp: "シープラプラ",
-    tagline: "Perto do metal",
-    description:
-      "Onde eu aprendo gerenciamento de memória, ponteiros e arquitetura sem rede de segurança.",
+    tagline: {
+      pt: "Perto do metal",
+      en: "Close to the metal",
+      ja: "低レイヤーへ",
+    },
+    description: {
+      pt: "Onde eu aprendo gerenciamento de memória, ponteiros e arquitetura sem rede de segurança.",
+      en: "Where I learn memory management, pointers and architecture with no safety net.",
+      ja: "メモリ管理、ポインタ、そして安全網のない設計を学ぶ場所。",
+    },
     accent: "#3d7fd6",
     art: "/art/cpp.svg",
   },
@@ -109,8 +179,9 @@ export type Project = {
   categories: CategoryId[];
   year: string;
   engine: string;
-  role: string;
-  summary: string;
+  role: Localized;
+  summary: Localized;
+  /** Written in Portuguese; `tagLabel` translates the ones that need it. */
   tags: string[];
   status: ProjectStatus;
   featured?: boolean;
@@ -122,7 +193,22 @@ export type Project = {
    */
   webgl?: string;
   /** Extra links beyond the repo and its GitHub releases. */
-  links?: { label: string; href: string }[];
+  links?: { label: Localized; href: string }[];
+};
+
+/** Roles that repeat across projects, so the wording stays identical. */
+const ROLE = {
+  solo: { pt: "Solo", en: "Solo", ja: "個人開発" } satisfies Localized,
+  btsDev: {
+    pt: "By The Sword — Desenvolvimento",
+    en: "By The Sword — Development",
+    ja: "By The Sword — 開発",
+  } satisfies Localized,
+  btsCode: {
+    pt: "By The Sword — Programação",
+    en: "By The Sword — Programming",
+    ja: "By The Sword — プログラミング",
+  } satisfies Localized,
 };
 
 export const PROJECTS: Project[] = [
@@ -134,9 +220,16 @@ export const PROJECTS: Project[] = [
     categories: ["games"],
     year: "2026",
     engine: "Unity",
-    role: "Game Design & Programação",
-    summary:
-      "“All children grow up. Except one.” A premissa clássica de Peter Pan relida como ameaça: e se nunca crescer não fosse um presente, mas uma prisão?",
+    role: {
+      pt: "Game Design & Programação",
+      en: "Game Design & Programming",
+      ja: "ゲームデザイン＆プログラミング",
+    },
+    summary: {
+      pt: "“All children grow up. Except one.” A premissa clássica de Peter Pan relida como ameaça: e se nunca crescer não fosse um presente, mas uma prisão?",
+      en: "“All children grow up. Except one.” The classic Peter Pan premise read back as a threat: what if never growing up were not a gift, but a prison?",
+      ja: "「All children grow up. Except one.」ピーターパンの古典的な前提を、脅威として読み直します。大人にならないことが贈り物ではなく、牢獄だったとしたら？",
+    },
     tags: ["Unity", "C#", "Terror", "Narrativa"],
     status: "wip",
     featured: true,
@@ -149,9 +242,12 @@ export const PROJECTS: Project[] = [
     categories: ["games"],
     year: "2026",
     engine: "Unity",
-    role: "Solo",
-    summary:
-      "Projeto em desenvolvimento fechado. Repositório privado — detalhes em breve.",
+    role: ROLE.solo,
+    summary: {
+      pt: "Projeto em desenvolvimento fechado. Repositório privado — detalhes em breve.",
+      en: "A project in closed development. Private repository — details coming soon.",
+      ja: "クローズド開発中のプロジェクト。リポジトリは非公開 — 詳細は近日公開。",
+    },
     tags: ["Unity", "Em desenvolvimento"],
     status: "wip",
   },
@@ -163,9 +259,12 @@ export const PROJECTS: Project[] = [
     categories: ["games"],
     year: "2025",
     engine: "Unity 6000.3",
-    role: "By The Sword — Desenvolvimento",
-    summary:
-      "Projeto de jogo em Unity 6 desenvolvido no estúdio By The Sword, acompanhado de documento de game design próprio.",
+    role: ROLE.btsDev,
+    summary: {
+      pt: "Projeto de jogo em Unity 6 desenvolvido no estúdio By The Sword, acompanhado de documento de game design próprio.",
+      en: "A Unity 6 game project developed at the By The Sword studio, with a game design document of its own.",
+      ja: "By The Sword スタジオで開発している Unity 6 のゲームプロジェクト。独自のゲームデザインドキュメントを伴います。",
+    },
     tags: ["Unity", "C#", "By The Sword"],
     status: "wip",
     featured: true,
@@ -177,9 +276,12 @@ export const PROJECTS: Project[] = [
     categories: ["games"],
     year: "2026",
     engine: "Unity",
-    role: "By The Sword — Desenvolvimento",
-    summary:
-      "Projeto mais recente do estúdio By The Sword, em Unity. Produção no início — o repositório acabou de ser aberto.",
+    role: ROLE.btsDev,
+    summary: {
+      pt: "Projeto mais recente do estúdio By The Sword, em Unity. Produção no início — o repositório acabou de ser aberto.",
+      en: "The newest project from the By The Sword studio, in Unity. Production has just begun — the repository was opened only recently.",
+      ja: "By The Sword スタジオの最新プロジェクト（Unity）。制作は始まったばかりで、リポジトリも公開されたばかりです。",
+    },
     tags: ["Unity", "C#", "By The Sword"],
     status: "wip",
   },
@@ -191,9 +293,12 @@ export const PROJECTS: Project[] = [
     categories: ["games"],
     year: "2025",
     engine: "Unity",
-    role: "By The Sword — Programação",
-    summary:
-      "Jogo de RPG em ambientação medieval, construído no estúdio By The Sword.",
+    role: ROLE.btsCode,
+    summary: {
+      pt: "Jogo de RPG em ambientação medieval, construído no estúdio By The Sword.",
+      en: "A medieval-setting RPG built at the By The Sword studio.",
+      ja: "中世を舞台にした RPG。By The Sword スタジオでの制作です。",
+    },
     tags: ["Unity", "C#", "RPG", "Medieval"],
     status: "released",
   },
@@ -204,9 +309,12 @@ export const PROJECTS: Project[] = [
     categories: ["games"],
     year: "2025",
     engine: "Unity",
-    role: "Solo",
-    summary:
-      "Projeto em Unity com trabalho pesado de shader — o repositório é dominado por ShaderLab.",
+    role: ROLE.solo,
+    summary: {
+      pt: "Projeto em Unity com trabalho pesado de shader — o repositório é dominado por ShaderLab.",
+      en: "A Unity project with heavy shader work — the repository is dominated by ShaderLab.",
+      ja: "シェーダー作業が中心の Unity プロジェクト。リポジトリの大半を ShaderLab が占めています。",
+    },
     tags: ["Unity", "ShaderLab", "Shaders"],
     status: "released",
   },
@@ -217,9 +325,12 @@ export const PROJECTS: Project[] = [
     categories: ["games"],
     year: "2026",
     engine: "Unity",
-    role: "Solo",
-    summary:
-      "Recriação do arcade clássico em Unity — timing, grid de movimento e colisão na medida exata do original.",
+    role: ROLE.solo,
+    summary: {
+      pt: "Recriação do arcade clássico em Unity — timing, grid de movimento e colisão na medida exata do original.",
+      en: "A Unity recreation of the arcade classic — timing, movement grid and collision matched to the original.",
+      ja: "アーケードの名作を Unity で再現。タイミング、移動グリッド、当たり判定を原作どおりに合わせています。",
+    },
     tags: ["Unity", "C#", "Arcade", "Remake"],
     status: "released",
   },
@@ -234,9 +345,12 @@ export const PROJECTS: Project[] = [
     categories: ["softwares"],
     year: "2026",
     engine: "Web",
-    role: "Solo",
-    summary:
-      "Sistema de controle de estoque em desenvolvimento fechado. Repositório privado — ficha completa em breve.",
+    role: ROLE.solo,
+    summary: {
+      pt: "Sistema de controle de estoque em desenvolvimento fechado. Repositório privado — ficha completa em breve.",
+      en: "An inventory control system in closed development. Private repository — full write-up coming soon.",
+      ja: "クローズド開発中の在庫管理システム。リポジトリは非公開 — 詳細は近日公開。",
+    },
     tags: ["Web", "Estoque", "Privado"],
     status: "wip",
     featured: true,
@@ -249,9 +363,16 @@ export const PROJECTS: Project[] = [
     categories: ["softwares"],
     year: "2026",
     engine: "Python + FastAPI",
-    role: "Prospecta AI — fundador",
-    summary:
-      "Plataforma de automação comercial com IA. Back-end em Python com migrações Alembic e empacotamento Docker, somado a um front-end dedicado. Ambos os repositórios são privados.",
+    role: {
+      pt: "Prospecta AI — fundador",
+      en: "Prospecta AI — founder",
+      ja: "Prospecta AI — 創業者",
+    },
+    summary: {
+      pt: "Plataforma de automação comercial com IA. Back-end em Python com migrações Alembic e empacotamento Docker, somado a um front-end dedicado. Ambos os repositórios são privados.",
+      en: "An AI sales automation platform. A Python back-end with Alembic migrations and Docker packaging, plus a dedicated front-end. Both repositories are private.",
+      ja: "AI による営業自動化プラットフォーム。Alembic のマイグレーションと Docker パッケージングを備えた Python バックエンドに、専用のフロントエンドを組み合わせています。どちらのリポジトリも非公開です。",
+    },
     tags: ["Python", "FastAPI", "Docker", "IA", "Alembic"],
     status: "wip",
     featured: true,
@@ -285,9 +406,36 @@ export function categoryCount(id: CategoryId): number {
   return PROJECTS.filter((p) => p.categories.includes(id)).length;
 }
 
-export const STATUS_LABEL: Record<ProjectStatus, string> = {
-  released: "Lançado",
-  wip: "Em desenvolvimento",
-  archived: "Arquivado",
-  study: "Estudo",
+export const STATUS_LABEL: Record<ProjectStatus, Localized> = {
+  released: { pt: "Lançado", en: "Released", ja: "リリース済" },
+  wip: { pt: "Em desenvolvimento", en: "In development", ja: "開発中" },
+  archived: { pt: "Arquivado", en: "Archived", ja: "アーカイブ" },
+  study: { pt: "Estudo", en: "Study", ja: "習作" },
 };
+
+/**
+ * Tags are written once, in Portuguese, and repeat across projects — so they
+ * are translated here by lookup instead of three-way in every entry. A tag with
+ * no entry is a technology name (Unity, FastAPI, Docker) and reads the same in
+ * all three languages, so it passes straight through.
+ */
+const TAG_LABEL: Record<string, Localized> = {
+  Terror: { pt: "Terror", en: "Horror", ja: "ホラー" },
+  Narrativa: { pt: "Narrativa", en: "Narrative", ja: "ナラティブ" },
+  "Em desenvolvimento": {
+    pt: "Em desenvolvimento",
+    en: "In development",
+    ja: "開発中",
+  },
+  Medieval: { pt: "Medieval", en: "Medieval", ja: "中世" },
+  Shaders: { pt: "Shaders", en: "Shaders", ja: "シェーダー" },
+  Arcade: { pt: "Arcade", en: "Arcade", ja: "アーケード" },
+  Remake: { pt: "Remake", en: "Remake", ja: "リメイク" },
+  Estoque: { pt: "Estoque", en: "Inventory", ja: "在庫管理" },
+  Privado: { pt: "Privado", en: "Private", ja: "非公開" },
+  IA: { pt: "IA", en: "AI", ja: "AI" },
+};
+
+export function tagLabel(tag: string, lang: Lang): string {
+  return TAG_LABEL[tag]?.[lang] ?? tag;
+}

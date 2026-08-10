@@ -22,8 +22,14 @@
   --color-violet: #9a5cc6;
   --color-azure: #3d7fd6;
 
-  --font-display: var(--font-oswald), "Arial Narrow", Impact, sans-serif;
-  --font-sans: var(--font-inter), system-ui, -apple-system, sans-serif;
+  /* Oswald and Inter are latin-only, so every japanese glyph on the site falls
+     past them. Naming the platform gothics keeps that fall predictable — left
+     to a bare `sans-serif`, the katakana wordmark and headings render in
+     whatever each OS happens to default to. */
+  --font-jp: "Hiragino Kaku Gothic ProN", "Yu Gothic", YuGothic, Meiryo,
+    "Noto Sans JP", sans-serif;
+  --font-display: var(--font-oswald), "Arial Narrow", Impact, var(--font-jp);
+  --font-sans: var(--font-inter), system-ui, -apple-system, var(--font-jp);
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
