@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { CopyEmail } from "@/components/CopyEmail";
 import { CATEGORIES, GITHUB_USER, PROFILE } from "@/lib/content";
 import { dict } from "@/lib/dictionary";
 import { localeHref, tr, type Lang } from "@/lib/i18n";
@@ -30,6 +31,32 @@ export function SiteFooter({ lang }: { lang: Lang }) {
                   {language}
                 </span>
               ))}
+            </div>
+
+            {/* The one thing a portfolio has to make easy — so it does not go
+                through `mailto:`. That hands the click to whatever the OS has
+                registered as a mail client, and a machine with none registered
+                sends the visitor somewhere unrelated instead of to a compose
+                window. This opens Gmail's compose directly, and the address
+                below it copies, which covers everyone else. */}
+            <div className="mt-8">
+              <a
+                href={`https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(
+                  PROFILE.email,
+                )}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn"
+                style={{ ["--section-accent" as string]: "#d4462f" }}
+              >
+                <MailMark className="h-4 w-4" />
+                {t.footer.contact}
+              </a>
+              <CopyEmail
+                email={PROFILE.email}
+                copyLabel={t.footer.copyEmail}
+                copiedLabel={t.footer.emailCopied}
+              />
             </div>
           </div>
 
@@ -102,5 +129,22 @@ export function SiteFooter({ lang }: { lang: Lang }) {
         </div>
       </div>
     </footer>
+  );
+}
+
+/** Hairline envelope, drawn to sit next to the 1px rules around it. */
+function MailMark({ className }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 16 16"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.3"
+      className={className}
+      aria-hidden="true"
+    >
+      <rect x="1" y="3" width="14" height="10" />
+      <path d="M1 3.6 8 9l7-5.4" />
+    </svg>
   );
 }

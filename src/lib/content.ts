@@ -35,6 +35,7 @@ export const PROFILE = {
     ja: "ホドリゴ・エンリケ",
   } satisfies Localized,
   handle: GITHUB_USER,
+  email: "tucanogithub@gmail.com",
   role: {
     pt: "Game & Software Developer",
     en: "Game & Software Developer",
