@@ -69,7 +69,7 @@ export default async function AboutPage({ params }: PageProps) {
         <div
           className="absolute inset-0 opacity-30"
           style={{
-            backgroundImage: "url(/art/csharp.svg)",
+            backgroundImage: "url(/art/github.svg)",
             backgroundSize: "cover",
             backgroundPosition: "center",
           }}

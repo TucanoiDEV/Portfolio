@@ -21,7 +21,7 @@ export default async function NotFound() {
       <div
         className="absolute inset-0 opacity-25"
         style={{
-          backgroundImage: "url(/art/games.svg)",
+          backgroundImage: "url(/art/404.svg)",
           backgroundSize: "cover",
           backgroundPosition: "center",
         }}

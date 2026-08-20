@@ -1,0 +1,31 @@
+<!--
+  See games.svg for the 280x380 safe box every mark in this set is built to.
+
+  The cat is negative space, not a shape: the disc path already carves it out,
+  so the void behind shows through and there is nothing to keep in sync with the
+  page background.
+-->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 1200" preserveAspectRatio="xMidYMid slice" width="1200" height="1200">
+  <defs>
+    <radialGradient id="g-glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.07"/>
+      <stop offset="55%" stop-color="#ffffff" stop-opacity="0.025"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="g-fade" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#050506" stop-opacity="0.55"/>
+      <stop offset="22%" stop-color="#050506" stop-opacity="0"/>
+      <stop offset="78%" stop-color="#050506" stop-opacity="0"/>
+      <stop offset="100%" stop-color="#050506" stop-opacity="0.8"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="1200" height="1200" fill="#050506"/>
+  <circle cx="600" cy="600" r="430" fill="url(#g-glow)"/>
+
+  <g transform="translate(460 460) scale(17.5)">
+    <path fill="#f2efe6" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.012 8.012 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/>
+  </g>
+
+  <rect width="1200" height="1200" fill="url(#g-fade)"/>
+</svg>

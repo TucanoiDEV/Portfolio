@@ -1,0 +1,52 @@
+<!--
+  See games.svg for the 280x380 safe box every mark in this set is built to.
+
+  The lettering is drawn as paths rather than <text>. An SVG referenced as a CSS
+  background renders in a sandbox that never loads the page's webfonts, so a
+  <text> node here would silently fall back to whatever grotesque the OS ships —
+  a different shape on every visitor's machine.
+-->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 1200" preserveAspectRatio="xMidYMid slice" width="1200" height="1200">
+  <defs>
+    <radialGradient id="g-glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.07"/>
+      <stop offset="55%" stop-color="#ffffff" stop-opacity="0.025"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="g-fade" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#050506" stop-opacity="0.55"/>
+      <stop offset="22%" stop-color="#050506" stop-opacity="0"/>
+      <stop offset="78%" stop-color="#050506" stop-opacity="0"/>
+      <stop offset="100%" stop-color="#050506" stop-opacity="0.8"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="1200" height="1200" fill="#050506"/>
+  <circle cx="600" cy="600" r="430" fill="url(#g-glow)"/>
+
+  <!-- Digits on a 220 cap height with a 56 stem. The counters are cut as real
+       holes and closed with fill-rule="evenodd" — the zero is a rounded
+       rectangle rather than an ellipse, which is what gives a grotesque its
+       flat flanks, and its counter is narrowed twice as much as it is
+       shortened so the top and bottom strokes stay optically as thin as the
+       sides look thick. -->
+  <g fill="#f2efe6" fill-rule="evenodd" transform="translate(460 520) scale(0.5036)">
+    <path d="M116 0 L0 138 L0 180 L116 180 L116 220 L172 220 L172 0 Z M116 84 L116 138 L70.6 138 Z"/>
+    <path transform="translate(198 0)" d="M62 0 L98 0 A62 62 0 0 1 160 62 L160 158 A62 62 0 0 1 98 220 L62 220 A62 62 0 0 1 0 158 L0 62 A62 62 0 0 1 62 0 Z M78 44 L82 44 A22 22 0 0 1 104 66 L104 154 A22 22 0 0 1 82 176 L78 176 A22 22 0 0 1 56 154 L56 66 A22 22 0 0 1 78 44 Z"/>
+    <path transform="translate(384 0)" d="M116 0 L0 138 L0 180 L116 180 L116 220 L172 220 L172 0 Z M116 84 L116 138 L70.6 138 Z"/>
+  </g>
+
+  <!-- "NOT FOUND" on a 100 cap height, tracked out to the width of the numerals -->
+  <g fill="#f2efe6" fill-rule="evenodd" transform="translate(478 647) scale(0.2990)">
+    <path d="M0 0 L26 0 L56 62 L56 0 L78 0 L78 100 L52 100 L22 38 L22 100 L0 100 Z"/>
+    <path transform="translate(104 0)" d="M34 0 L44 0 A34 34 0 0 1 78 34 L78 66 A34 34 0 0 1 44 100 L34 100 A34 34 0 0 1 0 66 L0 34 A34 34 0 0 1 34 0 Z M36 18 L42 18 A14 14 0 0 1 56 32 L56 68 A14 14 0 0 1 42 82 L36 82 A14 14 0 0 1 22 68 L22 32 A14 14 0 0 1 36 18 Z"/>
+    <path transform="translate(208 0)" d="M0 0 L78 0 L78 22 L50 22 L50 100 L28 100 L28 22 L0 22 Z"/>
+    <path transform="translate(332 0)" d="M0 0 L68 0 L68 22 L22 22 L22 39 L60 39 L60 60 L22 60 L22 100 L0 100 Z"/>
+    <path transform="translate(426 0)" d="M34 0 L44 0 A34 34 0 0 1 78 34 L78 66 A34 34 0 0 1 44 100 L34 100 A34 34 0 0 1 0 66 L0 34 A34 34 0 0 1 34 0 Z M36 18 L42 18 A14 14 0 0 1 56 32 L56 68 A14 14 0 0 1 42 82 L36 82 A14 14 0 0 1 22 68 L22 32 A14 14 0 0 1 36 18 Z"/>
+    <path transform="translate(530 0)" d="M0 0 L22 0 L22 60 C22 73 28 79 39 79 C50 79 56 73 56 60 L56 0 L78 0 L78 61 C78 87 63 101 39 101 C15 101 0 87 0 61 Z"/>
+    <path transform="translate(634 0)" d="M0 0 L26 0 L56 62 L56 0 L78 0 L78 100 L52 100 L22 38 L22 100 L0 100 Z"/>
+    <path transform="translate(738 0)" d="M0 0 L34 0 C60 0 78 20 78 50 C78 80 60 100 34 100 L0 100 Z M22 21 L33 21 C47 21 56 32 56 50 C56 68 47 79 33 79 L22 79 Z"/>
+  </g>
+
+  <rect width="1200" height="1200" fill="url(#g-fade)"/>
+</svg>

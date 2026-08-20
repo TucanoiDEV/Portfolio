@@ -142,7 +142,7 @@ export const CATEGORIES: Category[] = [
       ja: "Unity での仕事のほぼすべてを支える言語 — ゲームプレイ、システム、エディタ拡張。",
     },
     accent: "#9a5cc6",
-    art: "/art/csharp.svg",
+    art: "/art/github.svg",
   },
   {
     id: "cpp",
@@ -160,7 +160,7 @@ export const CATEGORIES: Category[] = [
       ja: "メモリ管理、ポインタ、そして安全網のない設計を学ぶ場所。",
     },
     accent: "#3d7fd6",
-    art: "/art/cpp.svg",
+    art: "/art/404.svg",
   },
 ];
 

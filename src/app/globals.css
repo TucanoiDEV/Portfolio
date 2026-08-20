@@ -381,6 +381,31 @@ body {
     filter 0.7s ease;
 }
 
+/* The first and last blades carry the rail overhang as extra width, so their
+   art box hangs off the edge of the screen and `center` lands the subject half
+   an overhang outside the wedge that is actually visible. Nudging the
+   background back by half the overhang re-centres it on what the viewer sees.
+   Scene art never showed this — a landscape reads the same at any offset — but
+   the key art is now a single centred mark, and off-centre it gets guillotined.
+
+   Suspended while a blade is open: an open blade spans the whole rail, so its
+   art box is symmetric again and the nudge would push it off. */
+.hero-rail:not([data-open]) > .hero-panel:first-child .hero-panel__art {
+  background-position: calc(50% + var(--rail-overhang) / 2) center;
+}
+
+.hero-rail:not([data-open]) > .hero-panel:last-child .hero-panel__art {
+  background-position: calc(50% - var(--rail-overhang) / 2) center;
+}
+
+/* Stacked, the rail has no horizontal overhang to compensate for. */
+@media (max-width: 768px) {
+  .hero-rail:not([data-open]) > .hero-panel:first-child .hero-panel__art,
+  .hero-rail:not([data-open]) > .hero-panel:last-child .hero-panel__art {
+    background-position: center;
+  }
+}
+
 /* Text layer: inset to the panel box, then sheared back upright. Content is
    centred because the un-skew pushes the top and bottom edges sideways — the
    middle band is the only region guaranteed to stay inside the blade. */

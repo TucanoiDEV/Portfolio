@@ -1,107 +1,32 @@
-<!-- Square-published key art; see games.svg for why the stage is transformed. -->
+<!--
+  See games.svg for the 280x380 safe box every mark in this set is built to.
+-->
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 1200" preserveAspectRatio="xMidYMid slice" width="1200" height="1200">
   <defs>
-    <linearGradient id="s-bg" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#04080a"/>
-      <stop offset="45%" stop-color="#08161c"/>
-      <stop offset="75%" stop-color="#0d2a34"/>
-      <stop offset="100%" stop-color="#040a0c"/>
-    </linearGradient>
-    <radialGradient id="s-core" cx="50%" cy="48%" r="40%">
-      <stop offset="0%" stop-color="#8ce8f7" stop-opacity="0.8"/>
-      <stop offset="40%" stop-color="#2fb0c9" stop-opacity="0.32"/>
-      <stop offset="100%" stop-color="#2fb0c9" stop-opacity="0"/>
+    <radialGradient id="g-glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.07"/>
+      <stop offset="55%" stop-color="#ffffff" stop-opacity="0.025"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
     </radialGradient>
-    <linearGradient id="s-plate" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#12262e"/>
-      <stop offset="100%" stop-color="#070f13"/>
-    </linearGradient>
-    <linearGradient id="s-fade" x1="0" y1="0" x2="0" y2="1">
+    <linearGradient id="g-fade" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0%" stop-color="#050506" stop-opacity="0.55"/>
-      <stop offset="20%" stop-color="#050506" stop-opacity="0"/>
-      <stop offset="80%" stop-color="#050506" stop-opacity="0"/>
+      <stop offset="22%" stop-color="#050506" stop-opacity="0"/>
+      <stop offset="78%" stop-color="#050506" stop-opacity="0"/>
       <stop offset="100%" stop-color="#050506" stop-opacity="0.8"/>
     </linearGradient>
-    <pattern id="s-grid" width="60" height="60" patternUnits="userSpaceOnUse">
-      <path d="M60 0 L0 0 0 60" fill="none" stroke="#2fb0c9" stroke-opacity="0.16" stroke-width="1"/>
-    </pattern>
-    <pattern id="s-grid-fine" width="15" height="15" patternUnits="userSpaceOnUse">
-      <path d="M15 0 L0 0 0 15" fill="none" stroke="#2fb0c9" stroke-opacity="0.07" stroke-width="0.5"/>
-    </pattern>
-    <!-- Gradient glow instead of a blur filter; see games.svg for the reason. -->
-    <radialGradient id="s-bloom">
-      <stop offset="0%" stop-color="#8ce8f7" stop-opacity="0.9"/>
-      <stop offset="40%" stop-color="#8ce8f7" stop-opacity="0.38"/>
-      <stop offset="100%" stop-color="#8ce8f7" stop-opacity="0"/>
-    </radialGradient>
   </defs>
 
-  <g transform="scale(1.33333) translate(0 -318)">
-  <rect width="900" height="1600" fill="url(#s-bg)"/>
-  <rect width="900" height="1600" fill="url(#s-grid-fine)"/>
-  <rect width="900" height="1600" fill="url(#s-grid)"/>
-  <ellipse cx="450" cy="768" rx="420" ry="420" fill="url(#s-core)"/>
+  <rect width="1200" height="1200" fill="#050506"/>
+  <circle cx="600" cy="600" r="430" fill="url(#g-glow)"/>
 
-  <!-- structural frame -->
-  <g stroke="#2fb0c9" stroke-opacity="0.3" fill="none" stroke-width="1.5">
-    <rect x="150" y="468" width="600" height="600"/>
-    <rect x="216" y="534" width="468" height="468"/>
-    <rect x="288" y="606" width="324" height="324"/>
-    <path d="M150 468 L288 606 M750 468 L612 606 M150 1068 L288 930 M750 1068 L612 930"/>
+  <!-- Proportions come off the reference: a mark near 1.8:1, chevrons opened to
+       about 50 degrees off vertical, and a slash that overruns them top and
+       bottom. Miter joins give the chevron vertices a real point; a round join
+       there would bead the corner and read as a bracket instead of an angle. -->
+  <g fill="none" stroke="#f2efe6" stroke-width="28" stroke-linejoin="miter" stroke-miterlimit="8" stroke-linecap="butt">
+    <path d="M532 553 L474 600 L532 647"/>
+    <path d="M579 664 L621 536"/>
+    <path d="M668 553 L726 600 L668 647"/>
   </g>
-
-  <!-- rotating rings -->
-  <g fill="none" stroke-width="2">
-    <circle cx="450" cy="768" r="240" stroke="#2fb0c9" stroke-opacity="0.42"
-            stroke-dasharray="110 46 22 46"/>
-    <circle cx="450" cy="768" r="186" stroke="#8ce8f7" stroke-opacity="0.28"
-            stroke-dasharray="60 30"/>
-    <circle cx="450" cy="768" r="132" stroke="#2fb0c9" stroke-opacity="0.5"
-            stroke-dasharray="18 14"/>
-  </g>
-
-  <!-- core module -->
-  <g>
-    <rect x="378" y="696" width="144" height="144" fill="url(#s-plate)" stroke="#2fb0c9" stroke-opacity="0.6"/>
-    <rect x="402" y="720" width="96" height="96" fill="none" stroke="#8ce8f7" stroke-opacity="0.55"/>
-    <rect x="426" y="744" width="48" height="48" fill="#8ce8f7" fill-opacity="0.85"/>
-    <circle cx="450" cy="768" r="60" fill="url(#s-bloom)" opacity="0.7"/>
-  </g>
-
-  <!-- circuit traces -->
-  <g stroke="#2fb0c9" stroke-opacity="0.45" fill="none" stroke-width="1.5" stroke-linecap="square">
-    <path d="M0 300 L180 300 L228 348 L450 348"/>
-    <path d="M900 372 L720 372 L672 420 L520 420"/>
-    <path d="M0 1240 L240 1240 L300 1180 L450 1180"/>
-    <path d="M900 1320 L660 1320 L600 1260 L470 1260"/>
-    <path d="M60 60 L60 200 L120 260"/>
-    <path d="M840 1540 L840 1400 L780 1340"/>
-  </g>
-  <g fill="#8ce8f7">
-    <rect x="176" y="296" width="8" height="8"/>
-    <rect x="668" y="416" width="8" height="8"/>
-    <rect x="296" y="1176" width="8" height="8"/>
-    <rect x="596" y="1256" width="8" height="8"/>
-    <rect x="116" y="256" width="8" height="8"/>
-    <rect x="776" y="1336" width="8" height="8"/>
-  </g>
-
-  <!-- data columns -->
-  <g fill="#2fb0c9" opacity="0.3">
-    <rect x="72" y="620" width="4" height="120"/>
-    <rect x="88" y="660" width="4" height="80"/>
-    <rect x="104" y="600" width="4" height="140"/>
-    <rect x="808" y="880" width="4" height="110"/>
-    <rect x="824" y="920" width="4" height="70"/>
-    <rect x="840" y="860" width="4" height="130"/>
-  </g>
-
-  <!-- horizon plate -->
-  <path d="M0 1330 L300 1290 L620 1326 L900 1288 L900 1600 L0 1600 Z" fill="#050b0e"/>
-  <path d="M0 1330 L300 1290 L620 1326 L900 1288" fill="none" stroke="#2fb0c9" stroke-opacity="0.35" stroke-width="1.5"/>
-
-  </g>
-
-  <rect width="1200" height="1200" fill="url(#s-fade)"/>
-  <!-- Grain removed: the page-wide `.grain` layer already covers this. -->
+  <rect width="1200" height="1200" fill="url(#g-fade)"/>
 </svg>
