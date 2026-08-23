@@ -124,7 +124,7 @@ export const CATEGORIES: Category[] = [
       ja: "Web システム、バックエンド、AI による自動化。自分以外の誰かのために動いているソフトウェアです。",
     },
     accent: "#2fb0c9",
-    art: "/art/softwares.svg",
+    art: "/art/github.svg",
   },
   {
     id: "csharp",
@@ -142,7 +142,7 @@ export const CATEGORIES: Category[] = [
       ja: "Unity での仕事のほぼすべてを支える言語 — ゲームプレイ、システム、エディタ拡張。",
     },
     accent: "#9a5cc6",
-    art: "/art/github.svg",
+    art: "/art/softwares.svg",
   },
   {
     id: "cpp",
